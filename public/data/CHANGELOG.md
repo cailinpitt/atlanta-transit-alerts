@@ -2,6 +2,25 @@
 
 This changelog tracks public data-shape changes for the Atlanta Transit Alerts website and API.
 
+## 2026-11-29 — Bus route ids in positions, and stuck thin-gap events
+
+**Correction.** From 2026-11-03 ~22:33 ET, MARTA's bus feed started reporting
+its internal GTFS `route_id` (e.g. `29140`) where it used to report the public
+route number (`15`), and it was stored as-is.
+
+- **`positions/bus/…parquet`** — bus `route` is the internal id from 2026-11-03
+  ~22:33 onward. Days still inside the 14-day hot window are re-exported with
+  public numbers (each gets a new path; the manifest's `replaces` names the old
+  file). Days before that (2026-11-03 through about 2026-11-14) keep the raw id:
+  map it with `route_id` → `route_short_name` in MARTA's static `routes.txt`.
+- **Incidents** — about 45 bus `thin-gap` detections opened 2026-11-03 were
+  false positives from the same change and stayed `active`. They are now
+  resolved at the first time their route's buses were observed again, and
+  their hourly "still no buses" `updates[]` are removed (the buses were
+  running).
+- No thin-gap or bus pulse detections were produced between 2026-11-03 and the
+  fix.
+
 ## 2026-11-03 — Vehicle positions move to Parquet (`positions/`)
 
 **Breaking.** The daily position archive switches from gzipped NDJSON to
