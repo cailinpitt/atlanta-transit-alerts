@@ -241,6 +241,12 @@ export default function BrowseMenu({ alerts, observations, align = 'right' }) {
 
             <section>
               <h3 className={SUB_LABEL}>More</h3>
+              <a href="/newtraintracker" role="menuitem" className={ROW_LINK}>
+                <span aria-hidden="true" className="w-5 shrink-0 text-center">
+                  🆕
+                </span>
+                New train tracker
+              </a>
               <a href="/about" role="menuitem" className={ROW_LINK}>
                 <span aria-hidden="true" className="w-5 shrink-0 text-center">
                   ℹ️

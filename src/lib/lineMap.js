@@ -489,6 +489,7 @@ function normalizeStationKey(name) {
  *   height: number,
  *   tracksByLine: Array<{ key: string, label: string, color: string, tracks: Array<Array<{x:number,y:number}>> }>,
  *   stations: Array<{ name: string, slug: string|null, lines: string[], x: number, y: number }>,
+ *   project: (lat: number, lon: number) => { x: number, y: number },
  * } | null}
  */
 export function buildMultiLineMap(
@@ -546,5 +547,13 @@ export function buildMultiLineMap(
     tracks: d.segs.map((seg) => seg.map(([lat, lon]) => proj.project(lat, lon))),
   }));
 
-  return { width: proj.width, height: proj.height, tracksByLine, stations: projectedStations };
+  return {
+    width: proj.width,
+    height: proj.height,
+    tracksByLine,
+    stations: projectedStations,
+    // The lat/lon → SVG transform, so callers can place live vehicle positions
+    // (the new-train tracker) in the same coordinate space.
+    project: proj.project,
+  };
 }

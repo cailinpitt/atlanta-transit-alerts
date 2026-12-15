@@ -84,6 +84,7 @@ function main() {
   entries.push(urlEntry(`${SITE}/about`, generatedIso, 'monthly', 0.3));
   entries.push(urlEntry(`${SITE}/subscribe`, generatedIso, 'monthly', 0.3));
   entries.push(urlEntry(`${SITE}/privacy`, generatedIso, 'yearly', 0.2));
+  entries.push(urlEntry(`${SITE}/newtraintracker`, generatedIso, 'daily', 0.5));
 
   // Train lines — stable set of 8.
   for (const line of TRAIN_LINE_ORDER) {

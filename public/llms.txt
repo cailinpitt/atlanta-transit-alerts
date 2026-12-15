@@ -25,6 +25,7 @@ Each incident pairs an official alert with bot observations (gap, bunching, ghos
 - [Accessibility](https://atlantatransitalerts.app/accessibility): Elevator/escalator status and recent station outage history.
 - [Compare](https://atlantatransitalerts.app/compare): Side-by-side reliability for up to 3 lines or routes (`?trains=red,gold` / `?buses=15,110`).
 - [Train system health](https://atlantatransitalerts.app/system/trains) and [Bus system health](https://atlantatransitalerts.app/system/buses): Mode-wide dashboards.
+- [New train tracker](https://atlantatransitalerts.app/newtraintracker): Live map of MARTA's new CQ400 trains, read in the browser from MARTA's own tracker backend.
 - Line pages: `https://atlantatransitalerts.app/line/<line>` (e.g. `/line/red`).
 - Route pages: `https://atlantatransitalerts.app/route/<routeId>` (e.g. `/route/15`).
 - Station pages: `https://atlantatransitalerts.app/station/<slug>` (kebab-case, e.g. `/station/five-points`).

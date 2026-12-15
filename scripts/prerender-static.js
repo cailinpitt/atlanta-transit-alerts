@@ -1,5 +1,5 @@
 // Prerender minimal HTML stubs for the static, non-data-driven SPA routes
-// (/about, /subscribe, /privacy). Unlike the line/route/station pages, these
+// (/about, /subscribe, /privacy, /newtraintracker). Unlike the line/route/station pages, these
 // aren't covered by prerender-pages.js, so without a real index.html they would
 // 404 for crawlers and inherit the homepage's canonical. Emit a self-canonical
 // stub each so they return 200, carry their own title/description, and are safe
@@ -38,6 +38,11 @@ const PAGES = [
     path: '/privacy',
     title: 'Privacy',
     desc: 'Privacy policy for Atlanta Transit Alerts: no accounts, no cookies, no advertising, and only cookieless Cloudflare Web Analytics for aggregate page-view counts.',
+  },
+  {
+    path: '/newtraintracker',
+    title: 'New Train Tracker',
+    desc: "Live map of MARTA's new CQ400 trains — see where they are right now so you can catch and ride one.",
   },
   // Data-driven line, route, station, and system pages are prerendered by
   // prerender-pages.js with their own OG cards.

@@ -22,6 +22,7 @@ const ComparePage = lazy(() => import('./components/ComparePage.jsx'));
 const DayPage = lazy(() => import('./components/DayPage.jsx'));
 const EventPage = lazy(() => import('./components/EventPage.jsx'));
 const LinePage = lazy(() => import('./components/LinePage.jsx'));
+const NewTrainTrackerPage = lazy(() => import('./components/NewTrainTrackerPage.jsx'));
 const NotFoundPage = lazy(() => import('./components/NotFoundPage.jsx'));
 const PrivacyPage = lazy(() => import('./components/PrivacyPage.jsx'));
 const RoutesIndexPage = lazy(() => import('./components/RoutesIndexPage.jsx'));
@@ -56,6 +57,7 @@ const WeekPage = lazy(() => import('./components/WeekPage.jsx'));
 //   /accessibility → elevator/escalator outage archive
 //   /system/trains → mode-wide health dashboard for MARTA rail
 //   /system/buses  → mode-wide health dashboard for buses
+//   /newtraintracker → live map of MARTA's new CQ400 trains
 const path = window.location.pathname;
 const eventMatch = /^\/event\/([^/?#]+)(?:\/resolved)?\/?$/.exec(path);
 const lineMatch = /^\/line\/([^/?#]+)\/?$/.exec(path);
@@ -73,6 +75,7 @@ const systemMatch = /^\/system\/(trains|buses)\/?$/.exec(path);
 const aboutMatch = /^\/about\/?$/.exec(path);
 const subscribeMatch = /^\/subscribe\/?$/.exec(path);
 const privacyMatch = /^\/privacy\/?$/.exec(path);
+const newTrainTrackerMatch = /^\/newtraintracker\/?$/i.exec(path);
 
 let page;
 if (eventMatch) {
@@ -107,6 +110,8 @@ if (eventMatch) {
   page = <SubscribePage />;
 } else if (privacyMatch) {
   page = <PrivacyPage />;
+} else if (newTrainTrackerMatch) {
+  page = <NewTrainTrackerPage />;
 } else if (path === '/' || path === '') {
   page = <App />;
 } else {

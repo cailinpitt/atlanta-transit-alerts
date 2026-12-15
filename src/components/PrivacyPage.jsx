@@ -82,6 +82,16 @@ export default function PrivacyPage() {
               trackers, fonts, or embeds run here. Links out to Bluesky, GitHub, or MARTA only load
               when you choose to click them, and those sites have their own privacy policies.
             </p>
+            <p>
+              One page talks to MARTA directly. While the{' '}
+              <a className={LINK} href="/newtraintracker">
+                new train tracker
+              </a>{' '}
+              is open, your browser asks MARTA's tracker server (
+              <code className="text-xs">tracker.itsmarta.com</code>) for live train positions every
+              15 seconds. Like any web request, that shares your IP address and browser user-agent
+              with MARTA. Nothing else about you is sent, and no other page does this.
+            </p>
 
             <h2 className={H2}>Hosting and server logs</h2>
             <p>
@@ -129,7 +139,7 @@ export default function PrivacyPage() {
             </p>
 
             <p className="pt-2 text-xs text-slate-500 dark:text-slate-400">
-              Last updated June 10, 2026.
+              Last updated December 15, 2026.
             </p>
           </div>
         </div>
