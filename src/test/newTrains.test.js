@@ -10,7 +10,9 @@ import {
   LAST_SEEN_MS,
   mergeWithLastSeen,
   nearestStation,
+  OLD_CARS_MEMORY_MS,
   parseNewTrains,
+  rememberOldCarRuns,
   STILL_FLAG_MS,
 } from '../lib/newTrains.js';
 
@@ -140,6 +142,61 @@ describe('parseNewTrains', () => {
       },
     };
     expect(parseNewTrains(json, null, NOW)).toEqual([]);
+  });
+
+  it("doesn't promote a run that recently listed old cars", () => {
+    const blank = { data: { vehiclePositions: [veh('410', '30152', 33.64, -84.45, 10, null)] } };
+    const withCars = {
+      data: { vehiclePositions: [veh('410', '30152', 33.64, -84.45, 10, ['133', '134'])] },
+    };
+    const seen = rememberOldCarRuns(new Map(), withCars, NOW - 60_000);
+    expect(seen.has('410')).toBe(true);
+    expect(parseNewTrains(blank, null, NOW, seen)).toEqual([]);
+    // Without that history it would look possible; and the memory expires.
+    expect(parseNewTrains(blank, null, NOW).map((t) => t.id)).toEqual(['410']);
+    const later = NOW + OLD_CARS_MEMORY_MS;
+    rememberOldCarRuns(seen, blank, later);
+    expect(seen.has('410')).toBe(false);
+    const blankLater = {
+      data: {
+        vehiclePositions: [
+          { ...blank.data.vehiclePositions[0], eventTime: new Date(later).toISOString() },
+        ],
+      },
+    };
+    expect(parseNewTrains(blankLater, null, later, seen).map((t) => t.id)).toEqual(['410']);
+  });
+
+  it('forgets old cars once the run starts a new trip', () => {
+    const before = {
+      data: {
+        vehiclePositions: [
+          { ...veh('106', '30149', 33.75, -84.47, 10, ['114', '113']), tripId: 'TCSU1159W' },
+        ],
+      },
+    };
+    const after = {
+      data: {
+        vehiclePositions: [
+          { ...veh('106', '30149', 33.75, -84.47, 10, null), tripId: 'TCSU1054E' },
+        ],
+      },
+    };
+    const seen = rememberOldCarRuns(new Map(), before, NOW - 60_000);
+    expect(parseNewTrains(after, null, NOW, seen).map((t) => t.id)).toEqual(['106']);
+  });
+
+  it('remembers old-car runs but not new-car ones', () => {
+    const json = {
+      data: {
+        vehiclePositions: [
+          veh('331', '30150', 33.7, -84.42, 5, ['1033', '1036']),
+          veh('102', '30149', 33.75, -84.44, 5, ['604', '603']),
+          veh('2303', '29140', 33.75, -84.39, 5, ['604']),
+        ],
+      },
+    };
+    expect([...rememberOldCarRuns(new Map(), json, NOW).keys()]).toEqual(['102']);
   });
 
   it('throws on an error response', () => {
