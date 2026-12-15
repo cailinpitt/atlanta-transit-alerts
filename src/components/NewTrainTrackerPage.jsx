@@ -93,6 +93,11 @@ export default function NewTrainTrackerPage() {
             <em>not</em> the car number painted on the train.
           </p>
           <p>
+            The new trains often drop out of MARTA's tracker for a few minutes at a time. When one
+            does, it stays here as a hollow dot at its last known position, marked "not reporting",
+            for up to 15 minutes.
+          </p>
+          <p>
             This is unofficial and not affiliated with MARTA. A new train can stop reporting, or be
             taken out of service, at any time. Positions can lag by up to a minute, so give yourself
             a little margin.
@@ -105,11 +110,12 @@ export default function NewTrainTrackerPage() {
 }
 
 function StatusBar({ trains, error, checkedAt, loading, now, onRefresh }) {
-  const count = trains?.length ?? 0;
+  const live = trains?.filter((t) => !t.missing).length ?? 0;
+  const missing = (trains?.length ?? 0) - live;
   let summary;
   if (trains == null) summary = error ? 'Could not load the tracker' : 'Looking for new trains…';
-  else if (count === 0) summary = 'No new trains reporting right now';
-  else summary = `${count} new train${count === 1 ? '' : 's'} in service`;
+  else if (live === 0) summary = 'No new trains reporting right now';
+  else summary = `${live} new train${live === 1 ? '' : 's'} reporting live`;
 
   return (
     <div
@@ -125,6 +131,11 @@ function StatusBar({ trains, error, checkedAt, loading, now, onRefresh }) {
         />
         {summary}
       </span>
+      {missing > 0 && (
+        <span className="text-xs text-slate-500 dark:text-slate-400">
+          + {missing} seen recently, not reporting now
+        </span>
+      )}
       {checkedAt != null && (
         <span className="text-xs text-slate-500 dark:text-slate-400">
           Checked {formatAge(now - checkedAt)}
@@ -387,11 +398,17 @@ function RailMapSvg({ map, trains, now, labelFilter, ariaLabel, spacing, overlay
       ))}
       {markers.map((m) => {
         const color = TRAIN_LINES[m.line]?.color ?? '#334155';
-        const stale = now - m.updatedAt > STALE_AFTER_MS;
+        // A train that dropped out of the feed (missing) is drawn hollow and
+        // faded at its last known position; a stale one just faded.
+        const stale = m.missing || now - m.updatedAt > STALE_AFTER_MS;
         const tl = trainLabels.find((t) => t.id === m.id);
         return (
-          <a key={m.id} href={`#train-${m.id}`} aria-label={`New train ${m.label}`}>
-            <g opacity={stale ? 0.45 : 1}>
+          <a
+            key={m.id}
+            href={`#train-${m.id}`}
+            aria-label={`New train ${m.label}${m.missing ? ', last seen here' : ''}`}
+          >
+            <g opacity={m.missing ? 0.55 : stale ? 0.45 : 1}>
               {!stale && (
                 <circle
                   cx={m.x}
@@ -403,15 +420,28 @@ function RailMapSvg({ map, trains, now, labelFilter, ariaLabel, spacing, overlay
                   style={{ transformBox: 'fill-box', transformOrigin: 'center' }}
                 />
               )}
-              <circle
-                cx={m.x}
-                cy={m.y}
-                r={8}
-                fill={color}
-                stroke="white"
-                strokeWidth={2.5}
-                className="dark:[stroke:#0d1117]"
-              />
+              {m.missing ? (
+                <circle
+                  cx={m.x}
+                  cy={m.y}
+                  r={7}
+                  fill="white"
+                  stroke={color}
+                  strokeWidth={2.5}
+                  strokeDasharray="3 2"
+                  className="dark:[fill:#0d1117]"
+                />
+              ) : (
+                <circle
+                  cx={m.x}
+                  cy={m.y}
+                  r={8}
+                  fill={color}
+                  stroke="white"
+                  strokeWidth={2.5}
+                  className="dark:[stroke:#0d1117]"
+                />
+              )}
               {tl && (
                 <text
                   x={tl.x}
@@ -461,7 +491,7 @@ function TrainList({ trains, now }) {
 
 function TrainCard({ train, now }) {
   const age = now - train.updatedAt;
-  const stale = age > STALE_AFTER_MS;
+  const stale = !train.missing && age > STALE_AFTER_MS;
   const location = describeLocation(train);
   const next =
     train.nextStop && train.stopStatus === 'STOPPED_AT'
@@ -471,23 +501,40 @@ function TrainCard({ train, now }) {
         : null;
 
   return (
-    <article id={`train-${train.id}`} className={`${CARD} p-4 scroll-mt-4 space-y-2`}>
+    <article
+      id={`train-${train.id}`}
+      className={`${CARD} p-4 scroll-mt-4 space-y-2 ${train.missing ? 'border-dashed opacity-75' : ''}`}
+    >
       <div className="flex items-center gap-2">
         <LinePill kind="train" line={train.line} />
         <span className="text-xs text-slate-500 dark:text-slate-400">
           Tracker ID <span className="font-semibold tabular-nums">{train.label}</span>
         </span>
+        {train.missing && (
+          <span className="ml-auto text-[11px] font-semibold uppercase tracking-wide text-amber-700 dark:text-amber-400">
+            Not reporting
+          </span>
+        )}
       </div>
       <p className="text-base font-semibold text-slate-800 dark:text-slate-100">
         {train.headsign ? `To ${train.headsign}` : 'Destination unknown'}
       </p>
       <ul className="text-sm text-slate-600 dark:text-slate-300 space-y-0.5">
-        {location && <li>{location}</li>}
-        {next && <li>{next}</li>}
-        <li className={stale ? 'text-amber-700 dark:text-amber-400' : undefined}>
-          Position updated {formatAge(age)}
-          {stale ? ' (may be out of date)' : ''}
-        </li>
+        {train.missing ? (
+          <li>
+            {`Last seen ${location ? `${location.charAt(0).toLowerCase()}${location.slice(1)}, ` : ''}${formatAge(age)}.`}{' '}
+            MARTA's tracker stopped reporting it; it may still be running.
+          </li>
+        ) : (
+          <>
+            {location && <li>{location}</li>}
+            {next && <li>{next}</li>}
+            <li className={stale ? 'text-amber-700 dark:text-amber-400' : undefined}>
+              Position updated {formatAge(age)}
+              {stale ? ' (may be out of date)' : ''}
+            </li>
+          </>
+        )}
       </ul>
       {train.sharedTrunk && (
         <p className="text-xs text-slate-500 dark:text-slate-400">

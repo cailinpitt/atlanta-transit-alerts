@@ -1,15 +1,17 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { fetchNewTrains } from '../lib/newTrains.js';
+import { fetchNewTrains, mergeWithLastSeen } from '../lib/newTrains.js';
 
 // Poll MARTA's tracker for the new trains. 15s matches how often the feed
 // itself moves (updates arrive every ~10–40s) without hammering a backend we
 // don't own. Polling pauses while the tab is hidden and refreshes immediately
-// when it comes back, so a phone left in a pocket costs nothing.
+// when it comes back, so a phone left in a pocket costs nothing. Trains that
+// drop out of the feed are kept, marked `missing`, by mergeWithLastSeen; that
+// memory lives only in this hook (nothing is written to browser storage).
 export const POLL_MS = 15_000;
 
 /**
  * @returns {{
- *   trains: Array<object> | null,  // null until the first successful load
+ *   trains: Array<object> | null,  // live + recently missing; null until the first load
  *   error: string | null,          // latest failure; cleared on success
  *   checkedAt: number | null,      // epoch ms of the latest successful poll
  *   loading: boolean,
@@ -31,7 +33,7 @@ export function useNewTrains(intervalMs = POLL_MS) {
     try {
       const next = await fetchNewTrains({ signal: ctrl.signal });
       if (ctrl.signal.aborted) return;
-      setTrains(next);
+      setTrains((prev) => mergeWithLastSeen(prev, next, Date.now()));
       setError(null);
       setCheckedAt(Date.now());
     } catch (e) {

@@ -129,12 +129,56 @@ export function parseNewTrains(json, now = Date.now()) {
       }
     }
   }
-  const order = Object.keys(TRAIN_LINES);
-  return [...byId.values()].sort(
+  return sortTrains([...byId.values()].map((t) => ({ ...t, missing: false })));
+}
+
+const LINE_ORDER = Object.keys(TRAIN_LINES);
+
+/** Live trains before missing ones, then by line, then by tracker ID. */
+export function sortTrains(trains) {
+  return [...trains].sort(
     (a, b) =>
-      order.indexOf(a.line) - order.indexOf(b.line) ||
+      Number(!!a.missing) - Number(!!b.missing) ||
+      LINE_ORDER.indexOf(a.line) - LINE_ORDER.indexOf(b.line) ||
       a.label.localeCompare(b.label, undefined, { numeric: true }),
   );
+}
+
+// "Last seen" handling. The new trains drop in and out of MARTA's tracker:
+// a train vanishes from the response entirely (not just goes stale) and
+// reappears minutes later, while its regular run keeps tracking in the rail
+// API. Measured on launch day: one train missing for 30s, back for 2 min,
+// gone again; another vanished with a 29s-old position. Shown raw, the count
+// flapped 2 → 1 → 3 → 1. So a train that drops out stays on the page, marked
+// missing, until its last position is LAST_SEEN_MS old.
+export const LAST_SEEN_MS = 15 * 60_000;
+// The Blue train's tracker ID also changed between appearances (9999 → 9518
+// → 9528). A train with a new ID on the same line, this close to where a
+// missing one was last seen, is taken to be the same train and replaces it.
+export const REPLACE_WITHIN_M = 2_000;
+
+/**
+ * Combine the latest poll with trains remembered from earlier polls.
+ *
+ * @param {Array<object> | null} prev the previous combined list
+ * @param {Array<object>} live trains from the latest poll (parseNewTrains)
+ * @param {number} now epoch ms
+ */
+export function mergeWithLastSeen(prev, live, now = Date.now()) {
+  const liveIds = new Set(live.map((t) => t.id));
+  const prevIds = new Set((prev ?? []).map((t) => t.id));
+  const newcomers = live.filter((t) => !prevIds.has(t.id));
+  const kept = [];
+  for (const t of prev ?? []) {
+    if (liveIds.has(t.id)) continue;
+    if (now - t.updatedAt > LAST_SEEN_MS) continue;
+    const replaced = newcomers.some(
+      (n) => n.line === t.line && distanceMeters(n.lat, n.lon, t.lat, t.lon) <= REPLACE_WITHIN_M,
+    );
+    if (replaced) continue;
+    kept.push({ ...t, missing: true });
+  }
+  return sortTrains([...live.map((t) => ({ ...t, missing: false })), ...kept]);
 }
 
 /** POST the query and parse the result. Throws on HTTP or GraphQL failure. */

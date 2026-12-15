@@ -6,6 +6,8 @@ import {
   fetchNewTrains,
   formatAge,
   isNewTrain,
+  LAST_SEEN_MS,
+  mergeWithLastSeen,
   nearestStation,
   parseNewTrains,
 } from '../lib/newTrains.js';
@@ -222,5 +224,84 @@ describe('location helpers', () => {
     expect(p.x).toBeLessThan(map.width);
     expect(p.y).toBeGreaterThan(0);
     expect(p.y).toBeLessThan(map.height);
+  });
+});
+
+describe('mergeWithLastSeen', () => {
+  const train = (id, line, lat, lon, updatedAt, extra = {}) => ({
+    id,
+    label: id,
+    line,
+    lat,
+    lon,
+    updatedAt,
+    missing: false,
+    ...extra,
+  });
+  const T0 = NOW;
+
+  it('keeps a train that drops out of the feed, marked missing', () => {
+    // Launch day: 228 vanished from the response with a 107s-old position
+    // while 220 kept reporting.
+    const first = mergeWithLastSeen(null, [
+      train('220', 'gold', 33.75, -84.39, T0),
+      train('228', 'red', 33.9, -84.36, T0 - 107_000),
+    ]);
+    const next = mergeWithLastSeen(
+      first,
+      [train('220', 'gold', 33.76, -84.39, T0 + 15_000)],
+      T0 + 15_000,
+    );
+    expect(next.map((t) => [t.id, t.missing])).toEqual([
+      ['220', false],
+      ['228', true],
+    ]);
+    // Last known position is kept, not moved.
+    expect(next[1]).toMatchObject({ lat: 33.9, lon: -84.36 });
+  });
+
+  it('restores a missing train as live when it comes back', () => {
+    const a = mergeWithLastSeen(null, [train('228', 'red', 33.9, -84.36, T0)]);
+    const b = mergeWithLastSeen(a, [], T0 + 30_000);
+    expect(b[0].missing).toBe(true);
+    const c = mergeWithLastSeen(b, [train('228', 'red', 33.91, -84.36, T0 + 60_000)], T0 + 60_000);
+    expect(c).toHaveLength(1);
+    expect(c[0]).toMatchObject({ missing: false, lat: 33.91 });
+  });
+
+  it('forgets a missing train once its last position is too old', () => {
+    const a = mergeWithLastSeen(null, [train('228', 'red', 33.9, -84.36, T0)]);
+    expect(mergeWithLastSeen(a, [], T0 + LAST_SEEN_MS - 1000)).toHaveLength(1);
+    expect(mergeWithLastSeen(a, [], T0 + LAST_SEEN_MS + 1000)).toHaveLength(0);
+  });
+
+  it('treats a new ID on the same line nearby as the same train', () => {
+    // The Blue train's tracker ID changed between appearances (9518 → 9528).
+    const a = mergeWithLastSeen(null, [train('9518', 'blue', 33.751, -84.455, T0)]);
+    const b = mergeWithLastSeen(
+      a,
+      [train('9528', 'blue', 33.752, -84.46, T0 + 60_000)],
+      T0 + 60_000,
+    );
+    expect(b.map((t) => t.id)).toEqual(['9528']);
+  });
+
+  it('keeps a missing train when the newcomer is far away or on another line', () => {
+    const a = mergeWithLastSeen(null, [train('9518', 'blue', 33.751, -84.455, T0)]);
+    const far = mergeWithLastSeen(
+      a,
+      [train('9999', 'blue', 33.77, -84.23, T0 + 60_000)],
+      T0 + 60_000,
+    );
+    expect(far.map((t) => [t.id, t.missing])).toEqual([
+      ['9999', false],
+      ['9518', true],
+    ]);
+    const otherLine = mergeWithLastSeen(
+      a,
+      [train('x', 'green', 33.751, -84.455, T0 + 60_000)],
+      T0 + 60_000,
+    );
+    expect(otherLine.map((t) => t.id).sort()).toEqual(['9518', 'x']);
   });
 });
