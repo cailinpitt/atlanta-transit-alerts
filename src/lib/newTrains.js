@@ -134,11 +134,14 @@ export function parseNewTrains(json, now = Date.now()) {
 
 const LINE_ORDER = Object.keys(TRAIN_LINES);
 
-/** Live trains before missing ones, then by line, then by tracker ID. */
+// Live trains first, then ones not moving, then missing ones.
+const statusRank = (t) => (t.missing ? 2 : t.parked ? 1 : 0);
+
+/** Live trains first, then not-moving, then missing; then by line and tracker ID. */
 export function sortTrains(trains) {
   return [...trains].sort(
     (a, b) =>
-      Number(!!a.missing) - Number(!!b.missing) ||
+      statusRank(a) - statusRank(b) ||
       LINE_ORDER.indexOf(a.line) - LINE_ORDER.indexOf(b.line) ||
       a.label.localeCompare(b.label, undefined, { numeric: true }),
   );
@@ -156,6 +159,44 @@ export const LAST_SEEN_MS = 15 * 60_000;
 // → 9528). A train with a new ID on the same line, this close to where a
 // missing one was last seen, is taken to be the same train and replaces it.
 export const REPLACE_WITHIN_M = 2_000;
+
+// "Not moving" handling. On launch day a labeled vehicle (1812) sat at the
+// exact same spot beside East Point station for minutes while regular trains
+// pulled up next to it and left; it matched no regular run, so it was parked
+// or staged, not carrying riders. A train that stays within STILL_RADIUS_M of
+// one spot for STILL_FLAG_MS is flagged `parked` and left out of the live
+// count. Terminals are exempt: trains normally lay over there before heading
+// back out.
+export const STILL_RADIUS_M = 50;
+export const STILL_FLAG_MS = 4 * 60_000;
+const TERMINALS = new Set([
+  'Airport',
+  'North Springs',
+  'Doraville',
+  'Hamilton E Holmes',
+  'Indian Creek',
+  'Bankhead',
+  'Edgewood-Candler Park',
+]);
+const TERMINAL_RADIUS_M = 400;
+
+function atTerminal(t) {
+  return !!t.nearest && t.nearest.meters <= TERMINAL_RADIUS_M && TERMINALS.has(t.nearest.name);
+}
+
+// Carry the "still since" clock forward from the previous sighting while the
+// train stays near the spot where it stopped; restart it once it moves.
+function withStillness(t, prev) {
+  const anchored =
+    prev &&
+    prev.stillLat != null &&
+    distanceMeters(t.lat, t.lon, prev.stillLat, prev.stillLon) <= STILL_RADIUS_M;
+  const stillSince = anchored ? prev.stillSince : t.updatedAt;
+  const stillLat = anchored ? prev.stillLat : t.lat;
+  const stillLon = anchored ? prev.stillLon : t.lon;
+  const parked = t.updatedAt - stillSince >= STILL_FLAG_MS && !atTerminal(t);
+  return { ...t, missing: false, stillSince, stillLat, stillLon, parked };
+}
 
 /**
  * Combine the latest poll with trains remembered from earlier polls.
@@ -178,7 +219,8 @@ export function mergeWithLastSeen(prev, live, now = Date.now()) {
     if (replaced) continue;
     kept.push({ ...t, missing: true });
   }
-  return sortTrains([...live.map((t) => ({ ...t, missing: false })), ...kept]);
+  const prevById = new Map((prev ?? []).map((t) => [t.id, t]));
+  return sortTrains([...live.map((t) => withStillness(t, prevById.get(t.id))), ...kept]);
 }
 
 /** POST the query and parse the result. Throws on HTTP or GraphQL failure. */

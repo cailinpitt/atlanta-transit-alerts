@@ -60,6 +60,14 @@ export default function NewTrainTrackerPage() {
           </p>
         </div>
 
+        <aside
+          role="note"
+          className="rounded-lg border border-amber-300 dark:border-amber-700/60 bg-amber-50 dark:bg-amber-950/30 px-4 py-3 text-sm text-amber-900 dark:text-amber-200"
+        >
+          <strong className="font-semibold">Unofficial.</strong> New trains are identified from
+          MARTA's live data, not an official list. Confirm the train when it arrives.
+        </aside>
+
         <StatusBar
           trains={trains}
           error={error}
@@ -93,11 +101,6 @@ export default function NewTrainTrackerPage() {
             <em>not</em> the car number painted on the train.
           </p>
           <p>
-            The new trains often drop out of MARTA's tracker for a few minutes at a time. When one
-            does, it stays here as a hollow dot at its last known position, marked "not reporting",
-            for up to 15 minutes.
-          </p>
-          <p>
             This is unofficial and not affiliated with MARTA. A new train can stop reporting, or be
             taken out of service, at any time. Positions can lag by up to a minute, so give yourself
             a little margin.
@@ -110,8 +113,9 @@ export default function NewTrainTrackerPage() {
 }
 
 function StatusBar({ trains, error, checkedAt, loading, now, onRefresh }) {
-  const live = trains?.filter((t) => !t.missing).length ?? 0;
-  const missing = (trains?.length ?? 0) - live;
+  const live = trains?.filter((t) => !t.missing && !t.parked).length ?? 0;
+  const missing = trains?.filter((t) => t.missing).length ?? 0;
+  const parked = trains?.filter((t) => t.parked && !t.missing).length ?? 0;
   let summary;
   if (trains == null) summary = error ? 'Could not load the tracker' : 'Looking for new trains…';
   else if (live === 0) summary = 'No new trains reporting right now';
@@ -131,6 +135,9 @@ function StatusBar({ trains, error, checkedAt, loading, now, onRefresh }) {
         />
         {summary}
       </span>
+      {parked > 0 && (
+        <span className="text-xs text-slate-500 dark:text-slate-400">+ {parked} not moving</span>
+      )}
       {missing > 0 && (
         <span className="text-xs text-slate-500 dark:text-slate-400">
           + {missing} seen recently, not reporting now
@@ -400,13 +407,15 @@ function RailMapSvg({ map, trains, now, labelFilter, ariaLabel, spacing, overlay
         const color = TRAIN_LINES[m.line]?.color ?? '#334155';
         // A train that dropped out of the feed (missing) is drawn hollow and
         // faded at its last known position; a stale one just faded.
-        const stale = m.missing || now - m.updatedAt > STALE_AFTER_MS;
+        const stale = m.missing || m.parked || now - m.updatedAt > STALE_AFTER_MS;
         const tl = trainLabels.find((t) => t.id === m.id);
         return (
           <a
             key={m.id}
             href={`#train-${m.id}`}
-            aria-label={`New train ${m.label}${m.missing ? ', last seen here' : ''}`}
+            aria-label={`New train ${m.label}${
+              m.missing ? ', last seen here' : m.parked ? ', not moving' : ''
+            }`}
           >
             <g opacity={m.missing ? 0.55 : stale ? 0.45 : 1}>
               {!stale && (
@@ -492,6 +501,7 @@ function TrainList({ trains, now }) {
 function TrainCard({ train, now }) {
   const age = now - train.updatedAt;
   const stale = !train.missing && age > STALE_AFTER_MS;
+  const parked = train.parked && !train.missing;
   const location = describeLocation(train);
   const next =
     train.nextStop && train.stopStatus === 'STOPPED_AT'
@@ -503,13 +513,20 @@ function TrainCard({ train, now }) {
   return (
     <article
       id={`train-${train.id}`}
-      className={`${CARD} p-4 scroll-mt-4 space-y-2 ${train.missing ? 'border-dashed opacity-75' : ''}`}
+      className={`${CARD} p-4 scroll-mt-4 space-y-2 ${
+        train.missing || parked ? 'border-dashed opacity-75' : ''
+      }`}
     >
       <div className="flex items-center gap-2">
         <LinePill kind="train" line={train.line} />
         <span className="text-xs text-slate-500 dark:text-slate-400">
           Tracker ID <span className="font-semibold tabular-nums">{train.label}</span>
         </span>
+        {parked && (
+          <span className="ml-auto text-[11px] font-semibold uppercase tracking-wide text-amber-700 dark:text-amber-400">
+            Not moving
+          </span>
+        )}
         {train.missing && (
           <span className="ml-auto text-[11px] font-semibold uppercase tracking-wide text-amber-700 dark:text-amber-400">
             Not reporting
@@ -524,6 +541,12 @@ function TrainCard({ train, now }) {
           <li>
             {`Last seen ${location ? `${location.charAt(0).toLowerCase()}${location.slice(1)}, ` : ''}${formatAge(age)}.`}{' '}
             MARTA's tracker stopped reporting it; it may still be running.
+          </li>
+        ) : parked ? (
+          <li>
+            {`Hasn't moved ${location ? `from ${location.replace(/^(At|Near) /, '')} ` : ''}for ${Math.round(
+              (train.updatedAt - train.stillSince) / 60_000,
+            )} min. It may be parked or out of service.`}
           </li>
         ) : (
           <>

@@ -10,6 +10,7 @@ import {
   mergeWithLastSeen,
   nearestStation,
   parseNewTrains,
+  STILL_FLAG_MS,
 } from '../lib/newTrains.js';
 
 // Shaped like MARTA's OTP response on 2026-12-15: legacy trains carry an empty
@@ -303,5 +304,82 @@ describe('mergeWithLastSeen', () => {
       T0 + 60_000,
     );
     expect(otherLine.map((t) => t.id).sort()).toEqual(['9518', 'x']);
+  });
+});
+
+describe('not-moving trains', () => {
+  // Poll the same train repeatedly; the feed timestamp advances each poll.
+  function pollSeries(id, line, positions, stepMs = 30_000) {
+    let list = null;
+    positions.forEach(([lat, lon], i) => {
+      const updatedAt = NOW + i * stepMs;
+      const t = {
+        id,
+        label: id,
+        line,
+        lat,
+        lon,
+        updatedAt,
+        nearest: nearestStation(lat, lon, line),
+      };
+      list = mergeWithLastSeen(list, [t], updatedAt);
+    });
+    return list[0];
+  }
+  const steps = STILL_FLAG_MS / 30_000 + 1;
+
+  it('flags a train sitting beside East Point for minutes (1812 on launch day)', () => {
+    const t = pollSeries('1812', 'red', Array(steps).fill([33.6773796, -84.4403915]));
+    expect(t.parked).toBe(true);
+    expect(t.missing).toBe(false);
+  });
+
+  it('does not flag a train that is moving', () => {
+    const positions = Array.from({ length: steps }, (_, i) => [33.65 + i * 0.004, -84.445]);
+    expect(pollSeries('220', 'gold', positions).parked).toBe(false);
+  });
+
+  it('does not flag a short station stop', () => {
+    const t = pollSeries('220', 'gold', Array(3).fill([33.6773796, -84.4403915]));
+    expect(t.parked).toBe(false);
+  });
+
+  it('does not flag a layover at a terminal', () => {
+    // North Springs, where 228 waited before heading back to Airport.
+    const t = pollSeries('228', 'red', Array(steps).fill([33.9451294, -84.3566437]));
+    expect(t.parked).toBe(false);
+  });
+
+  it('clears the flag once the train moves', () => {
+    const still = Array(steps).fill([33.6773796, -84.4403915]);
+    const t = pollSeries('1812', 'red', [...still, [33.69, -84.435]]);
+    expect(t.parked).toBe(false);
+  });
+
+  it('sorts live trains before not-moving ones', () => {
+    const list = mergeWithLastSeen(
+      [
+        {
+          id: 'a',
+          label: 'A',
+          line: 'blue',
+          lat: 0,
+          lon: 0,
+          updatedAt: NOW,
+          stillSince: NOW - STILL_FLAG_MS,
+          stillLat: 33.6774,
+          stillLon: -84.4404,
+        },
+      ],
+      [
+        { id: 'a', label: 'A', line: 'blue', lat: 33.6774, lon: -84.4404, updatedAt: NOW },
+        { id: 'b', label: 'B', line: 'red', lat: 33.7, lon: -84.43, updatedAt: NOW },
+      ],
+      NOW,
+    );
+    expect(list.map((t) => [t.id, t.parked])).toEqual([
+      ['b', false],
+      ['a', true],
+    ]);
   });
 });
