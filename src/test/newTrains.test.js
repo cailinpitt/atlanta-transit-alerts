@@ -1,11 +1,12 @@
 import { describe, expect, it, vi } from 'vitest';
 import { buildMultiLineMap } from '../lib/lineMap.js';
 import {
+  carsOf,
+  classifyTrain,
   DROP_AFTER_MS,
   describeLocation,
   fetchNewTrains,
   formatAge,
-  isNewTrain,
   LAST_SEEN_MS,
   mergeWithLastSeen,
   nearestStation,
@@ -13,184 +14,175 @@ import {
   STILL_FLAG_MS,
 } from '../lib/newTrains.js';
 
-// Shaped like MARTA's OTP response on 2026-12-15: legacy trains carry an empty
-// label; the new trains carry one ("220", "228", "9999").
-const NOW = Date.parse('2026-12-15T11:40:00-05:00');
+const NOW = Date.parse('2026-12-15T12:54:30-05:00');
 const at = (secondsAgo) => new Date(NOW - secondsAgo * 1000).toISOString();
 
-function vehicle(id, label, lat, lon, secondsAgo, extra = {}) {
-  return { vehicleId: `MARTA:${id}`, label, lat, lon, lastUpdate: at(secondsAgo), ...extra };
+function veh(vehicleId, routeId, lat, lon, secondsAgo, consist) {
+  return { vehicleId, routeId, tripId: 'T', lat, lon, eventTime: at(secondsAgo), consist };
 }
 
-const FIXTURE = {
+// Shaped like MARTA's vehicle server on 2026-12-15 (route ids 30149 Blue,
+// 30150 Gold, 30151 Green, 30152 Red). Old cars are 1xx–7xx; new are 10xx.
+const VEHICLES = {
   data: {
-    routes: [
-      {
-        shortName: 'Gold',
-        patterns: [
-          {
-            directionId: 0,
-            vehiclePositions: [
-              vehicle('302', '', 33.8598, -84.3394, 20),
-              vehicle('228', '228', 33.7039, -84.4283, 15, {
-                stopRelationship: null,
-                trip: { tripHeadsign: 'Doraville' },
-              }),
-            ],
-          },
-          {
-            directionId: 1,
-            vehiclePositions: [
-              vehicle('220', '220', 33.79968, -84.38793, 30, {
-                stopRelationship: {
-                  status: 'IN_TRANSIT_TO',
-                  stop: { name: 'Arts Center Station' },
-                },
-                trip: { tripHeadsign: 'Airport' },
-              }),
-            ],
-          },
-        ],
-      },
-      {
-        shortName: 'Blue',
-        patterns: [
-          {
-            directionId: 0,
-            vehiclePositions: [
-              vehicle('9999', '9999', 33.76024, -84.32593, 5, {
-                trip: { tripHeadsign: 'Indian Creek' },
-              }),
-              vehicle('105', '', 33.7537, -84.3914, 5),
-            ],
-          },
-        ],
-      },
-      { shortName: 'Red', patterns: [{ directionId: 0, vehiclePositions: [] }] },
+    vehiclePositions: [
+      veh('102', '30149', 33.7548, -84.4396, 10, ['604', '603', '644', '643']), // old, Blue
+      veh('116', '30149', 33.7785, -84.2721, 10, null), // Blue, no cars: possible
+      veh('306', '30150', 33.8603, -84.3393, 13, null), // Gold, no cars: possible
+      veh('331', '30150', 33.7, -84.42, 20, ['1033', '1036']), // new cars: confirmed
+      veh('201', '30151', 33.7566, -84.4026, 1, null), // Green, no cars: excluded
+      veh('406', '30152', 33.7543, -84.3912, 21, null), // Red, no cars: possible
+      veh('403', '30152', 33.9439, -84.3573, 3 * 3600, null), // stale (hours old)
+      veh('2303', '29140', 33.75, -84.39, 10, null), // a bus
     ],
   },
 };
 
-describe('isNewTrain', () => {
-  it('keys on a non-empty label', () => {
-    expect(isNewTrain({ label: '228' })).toBe(true);
-    expect(isNewTrain({ label: '' })).toBe(false);
-    expect(isNewTrain({ label: '  ' })).toBe(false);
-    expect(isNewTrain({ label: null })).toBe(false);
-    expect(isNewTrain({})).toBe(false);
+const OTP = {
+  data: {
+    routes: [
+      {
+        gtfsId: 'MARTA:30152',
+        shortName: 'Red',
+        patterns: [
+          {
+            vehiclePositions: [
+              {
+                vehicleId: 'MARTA:406',
+                stopRelationship: { status: 'IN_TRANSIT_TO', stop: { name: 'Garnett Station' } },
+                trip: { tripHeadsign: 'Airport' },
+              },
+            ],
+          },
+        ],
+      },
+      { gtfsId: 'MARTA:30150', shortName: 'Gold', patterns: [] },
+      { gtfsId: 'MARTA:30149', shortName: 'Blue', patterns: [] },
+      { gtfsId: 'MARTA:30151', shortName: 'Green', patterns: [] },
+    ],
+  },
+};
+
+describe('classifyTrain', () => {
+  it('confirms a train with a 1000-series car', () => {
+    expect(classifyTrain(['1033', '1036'], 'gold')).toBe('confirmed');
+    expect(classifyTrain(['1028', '1027', '620', '619'], 'red')).toBe('confirmed');
+  });
+
+  it('marks a Red/Gold/Blue train with no cars reported as possible', () => {
+    expect(classifyTrain([], 'blue')).toBe('possible');
+    expect(classifyTrain([], 'red')).toBe('possible');
+  });
+
+  it('ignores old cars and Green trains without new cars', () => {
+    expect(classifyTrain(['604', '603', '644', '643'], 'blue')).toBeNull();
+    expect(classifyTrain([], 'green')).toBeNull();
+    expect(classifyTrain(['1033'], 'green')).toBe('confirmed');
+  });
+
+  it('reads car numbers defensively', () => {
+    expect(carsOf(null)).toEqual([]);
+    expect(carsOf([' 1033 ', '', 1036])).toEqual(['1033', '1036']);
   });
 });
 
 describe('parseNewTrains', () => {
-  it('keeps only labeled vehicles, sorted by line then ID', () => {
-    const trains = parseNewTrains(FIXTURE, NOW);
-    expect(trains.map((t) => [t.line, t.label])).toEqual([
-      ['blue', '9999'],
-      ['gold', '220'],
-      ['gold', '228'],
+  it('keeps confirmed and possible trains, confirmed first', () => {
+    const trains = parseNewTrains(VEHICLES, OTP, NOW);
+    expect(trains.map((t) => [t.id, t.line, t.confidence])).toEqual([
+      ['331', 'gold', 'confirmed'],
+      ['116', 'blue', 'possible'],
+      ['306', 'gold', 'possible'],
+      ['406', 'red', 'possible'],
     ]);
+    expect(trains[0].cars).toEqual(['1033', '1036']);
   });
 
-  it('carries headsign, next stop, and a shared-trunk flag south of Lindbergh', () => {
-    const [, t220, t228] = parseNewTrains(FIXTURE, NOW);
-    expect(t220).toMatchObject({ headsign: 'Airport', nextStop: 'Arts Center', sharedTrunk: true });
-    expect(t228).toMatchObject({ headsign: 'Doraville', nextStop: null, sharedTrunk: true });
+  it('adds destination and next stop from the map backend', () => {
+    const red = parseNewTrains(VEHICLES, OTP, NOW).find((t) => t.id === '406');
+    expect(red).toMatchObject({ headsign: 'Airport', nextStop: 'Garnett', sharedTrunk: true });
   });
 
-  it('does not flag Blue as shared trunk', () => {
-    const [blue] = parseNewTrains(FIXTURE, NOW);
-    expect(blue.sharedTrunk).toBe(false);
+  it('still works without the map backend, using run numbers for the line', () => {
+    const trains = parseNewTrains(VEHICLES, null, NOW);
+    expect(trains.map((t) => [t.id, t.line])).toEqual([
+      ['331', 'gold'],
+      ['116', 'blue'],
+      ['306', 'gold'],
+      ['406', 'red'],
+    ]);
+    expect(trains.every((t) => t.headsign === null)).toBe(true);
   });
 
-  it('drops positions older than the cutoff and marks old ones stale', () => {
+  it('drops stale positions and marks old ones', () => {
     const json = {
       data: {
-        routes: [
-          {
-            shortName: 'Red',
-            patterns: [
-              {
-                vehiclePositions: [
-                  vehicle('1', 'A', 33.75, -84.39, DROP_AFTER_MS / 1000 + 5),
-                  vehicle('2', 'B', 33.75, -84.39, 180),
-                ],
-              },
-            ],
-          },
+        vehiclePositions: [
+          veh('116', '30149', 33.77, -84.27, DROP_AFTER_MS / 1000 + 5, null),
+          veh('117', '30149', 33.77, -84.27, 180, null),
         ],
       },
     };
-    const trains = parseNewTrains(json, NOW);
-    expect(trains.map((t) => t.label)).toEqual(['B']);
+    const trains = parseNewTrains(json, null, NOW);
+    expect(trains.map((t) => t.id)).toEqual(['117']);
     expect(trains[0].stale).toBe(true);
   });
 
-  it('dedupes a vehicle listed under two patterns, keeping the newest', () => {
+  it('skips malformed vehicles', () => {
     const json = {
       data: {
-        routes: [
-          {
-            shortName: 'Gold',
-            patterns: [
-              { vehiclePositions: [vehicle('228', '228', 33.7, -84.43, 60)] },
-              { vehiclePositions: [vehicle('228', '228', 33.71, -84.42, 10)] },
-            ],
-          },
+        vehiclePositions: [
+          { vehicleId: '116', routeId: '30149', lat: null, lon: -84.27, eventTime: at(5) },
+          { vehicleId: '117', routeId: '30149', lat: 33.77, lon: -84.27, eventTime: 'bad' },
+          { vehicleId: 'abc', routeId: '30149', lat: 33.77, lon: -84.27, eventTime: at(5) },
+          null,
         ],
       },
     };
-    const trains = parseNewTrains(json, NOW);
-    expect(trains).toHaveLength(1);
-    expect(trains[0].lat).toBe(33.71);
+    expect(parseNewTrains(json, null, NOW)).toEqual([]);
   });
 
-  it('skips malformed vehicles and unknown routes', () => {
-    const json = {
-      data: {
-        routes: [
-          {
-            shortName: 'SC',
-            patterns: [{ vehiclePositions: [vehicle('1', 'X', 33.75, -84.39, 5)] }],
-          },
-          {
-            shortName: 'Red',
-            patterns: [
-              {
-                vehiclePositions: [
-                  { vehicleId: 'MARTA:2', label: 'Y', lat: null, lon: -84.39, lastUpdate: at(5) },
-                  { vehicleId: 'MARTA:3', label: 'Z', lat: 33.75, lon: -84.39, lastUpdate: 'bad' },
-                ],
-              },
-            ],
-          },
-        ],
-      },
-    };
-    expect(parseNewTrains(json, NOW)).toEqual([]);
-  });
-
-  it('throws on a GraphQL error response', () => {
-    expect(() => parseNewTrains({ errors: [{ message: 'boom' }] }, NOW)).toThrow(/boom/);
-    expect(() => parseNewTrains(null, NOW)).toThrow();
+  it('throws on an error response', () => {
+    expect(() => parseNewTrains({ errors: [{ message: 'boom' }] }, null, NOW)).toThrow(/boom/);
+    expect(() => parseNewTrains(null, null, NOW)).toThrow();
   });
 });
 
 describe('fetchNewTrains', () => {
-  it('POSTs the query and parses the result', async () => {
-    const fetchMock = vi.fn().mockResolvedValue({ ok: true, json: async () => FIXTURE });
+  it('queries both endpoints and merges them', async () => {
+    const fetchMock = vi.fn(async (url) => ({
+      ok: true,
+      json: async () => (String(url).includes('vehserver') ? VEHICLES : OTP),
+    }));
     vi.stubGlobal('fetch', fetchMock);
     try {
       const trains = await fetchNewTrains({ now: NOW });
-      expect(trains).toHaveLength(3);
-      const [, init] = fetchMock.mock.calls[0];
-      expect(init.method).toBe('POST');
-      expect(JSON.parse(init.body).query).toContain('transportModes: [SUBWAY]');
+      expect(trains).toHaveLength(4);
+      expect(fetchMock).toHaveBeenCalledTimes(2);
+      expect(trains.find((t) => t.id === '406').headsign).toBe('Airport');
     } finally {
       vi.unstubAllGlobals();
     }
   });
 
-  it('throws on HTTP failure', async () => {
+  it('survives a map backend failure', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async (url) =>
+        String(url).includes('vehserver')
+          ? { ok: true, json: async () => VEHICLES }
+          : { ok: false, status: 503 },
+      ),
+    );
+    try {
+      const trains = await fetchNewTrains({ now: NOW });
+      expect(trains).toHaveLength(4);
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+
+  it('throws when the vehicle server fails', async () => {
     vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ ok: false, status: 503 }));
     try {
       await expect(fetchNewTrains({ now: NOW })).rejects.toThrow(/503/);

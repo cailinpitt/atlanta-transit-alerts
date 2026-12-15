@@ -1,50 +1,56 @@
 // Live tracker for MARTA's new Stadler CQ400 trains (in service from
-// 2026-12-15). Pure helpers: the OTP query, response parsing, and the
+// 2026-12-15). Pure helpers: the queries, response parsing, and the
 // rider-facing derivations. The polling hook lives in hooks/useNewTrains.js.
 //
-// Where the data comes from. MARTA's rail `traindata` feed (what the bots use)
-// identifies trains only by run number (e.g. "406") and has no car numbers, so
-// a new train is indistinguishable there. The OpenTripPlanner backend behind
-// MARTA's own live map (tracker.itsmarta.com) is different: every legacy train
-// comes back with an EMPTY `label`, while the new trains report through a second
-// system and carry a non-empty one (seen on launch day: "220", "228", "9999").
-// Each new train also still appears in `traindata` under an ordinary run number,
-// so the label is the only signal that marks it as new.
+// Where the data comes from. MARTA's rider app (itsmarta.com/ride) reads train
+// positions from a vehicle server, tracker.itsmarta.com/vehserver/graphql, and
+// that server reports each train's `consist`: the numbers of the cars in it.
+// The legacy fleet is numbered 1xx–7xx; the new cars are 10xx (1033 + 1036
+// and 1037 + 1040 ran in November testing; car 1028 was in service on launch
+// day). So:
 //
-// That label is a tracker ID, NOT the number painted on the cars (car 1028 was
-// in service on launch day and no feed reports 1028). The page says so rather
-// than presenting it as a car number.
+//   confirmed  any car numbered 1000 or above.
+//   possible   a fresh Red, Gold, or Blue train with no car numbers at all.
+//              On launch day MARTA left the consist blank on exactly the
+//              trains riders reported as new (Blue 116, and the Red/Gold runs
+//              406 and 306), while nearly every legacy train in service listed
+//              its cars. Green is excluded: no new trains run there.
 //
-// The endpoint is public and unauthenticated, and its CORS policy allows
-// https://atlantatransitalerts.app, so the browser queries it directly. That is
-// what makes the page live: a producer→R2 hop would add minutes. In dev, Vite
-// proxies /marta-otp to it (see vite.config.js), since CORS doesn't allow
-// localhost. It's the rider app's backend, not a documented developer feed, so
-// everything here parses defensively.
+// The map backend (OTP, same host) adds what the vehicle server lacks: which
+// line a route id is, each train's destination, and its next stop. It's
+// optional; if it fails, the page still shows positions.
+//
+// Both endpoints are public and unauthenticated, and the browser calls them
+// directly; that is what keeps the page live (a producer→R2 hop would add
+// minutes). The vehicle server allows any origin. OTP allows only
+// https://atlantatransitalerts.app, so in dev Vite proxies /marta-otp to it (see
+// vite.config.js). Neither is a documented developer feed, so everything here
+// parses defensively.
 
 import { shortStationName } from './trackerMapLayout.js';
 import { normalizeTrainLine, TRAIN_LINES } from './trainLines.js';
 import stations from './trainStations.json';
 
+export const VEHICLES_URL = 'https://tracker.itsmarta.com/vehserver/graphql';
 const OTP_PATH = '/otp/routers/default/index/graphql';
 export const OTP_URL = import.meta.env.DEV
   ? `/marta-otp${OTP_PATH}`
   : `https://tracker.itsmarta.com${OTP_PATH}`;
 
-// Every heavy-rail route (OTP mode SUBWAY) in one round-trip. Only the fields
-// the page renders. Route ids rotate when MARTA republishes GTFS, so select by
-// mode rather than pinning ids.
-export const NEW_TRAINS_QUERY = `{
+export const VEHICLES_QUERY = `{
+  vehiclePositions { vehicleId routeId tripId lat lon eventTime consist }
+}`;
+
+// Line names for route ids, plus destination and next stop for every rail
+// vehicle. Route ids rotate when MARTA republishes GTFS, so select by mode
+// rather than pinning ids.
+export const OTP_QUERY = `{
   routes(transportModes: [SUBWAY]) {
+    gtfsId
     shortName
     patterns {
-      directionId
       vehiclePositions {
         vehicleId
-        label
-        lat
-        lon
-        lastUpdate
         stopRelationship { status stop { name } }
         trip { tripHeadsign }
       }
@@ -52,26 +58,27 @@ export const NEW_TRAINS_QUERY = `{
   }
 }`;
 
-// Positions older than this are dropped: OTP keeps reporting a vehicle for a
-// while after its system stops updating it, and a train pinned for 10 minutes
-// is out of service, not something a rider can catch.
+// Positions older than this are dropped. The vehicle server keeps returning
+// trains last seen days ago, and a train silent for 10 minutes is out of
+// service, not something a rider can catch.
 export const DROP_AFTER_MS = 10 * 60_000;
 // Older than this, the marker fades and the card says the position may be out
 // of date. Healthy updates arrive every ~10–40s.
 export const STALE_AFTER_MS = 2 * 60_000;
 
+// Car numbers at or above this are the new CQ400 fleet.
+export const NEW_CAR_MIN = 1000;
+// Lines a new train can run on without its car numbers being reported.
+const POSSIBLE_LINES = new Set(['red', 'gold', 'blue']);
+// Fallback when OTP can't name the route: run numbers are grouped by line.
+const LINE_BY_RUN_HUNDREDS = { 1: 'blue', 2: 'green', 3: 'gold', 4: 'red' };
+
 // Red and Gold share track and platforms from Airport to Lindbergh Center, and
-// the two feeds have disagreed about which line a new train is running as
-// (OTP "Gold to Doraville" vs traindata "Red to North Springs" for one train on
-// launch day). On that stretch, tell riders to check the sign on the train.
+// MARTA's feeds have disagreed about which line a new train is running as. On
+// that stretch, tell riders to check the sign on the train.
 const SHARED_TRUNK_LINES = new Set(['red', 'gold']);
 // Just north of Lindbergh Center (33.8233), where the lines split.
 const LINDBERGH_LAT = 33.826;
-
-/** Is this OTP vehicle one of the new trains? Only new trains carry a label. */
-export function isNewTrain(vehicle) {
-  return typeof vehicle?.label === 'string' && vehicle.label.trim() !== '';
-}
 
 function toNum(v) {
   // Number(null) and Number('') are 0, which would plot a train off Africa.
@@ -80,56 +87,102 @@ function toNum(v) {
   return Number.isFinite(n) ? n : null;
 }
 
-/**
- * Turn an OTP GraphQL response into the new trains currently in service,
- * sorted by line then tracker ID. Malformed vehicles are skipped. A vehicle
- * listed under more than one pattern is kept once, with its newest position.
- *
- * @param {any} json parsed GraphQL response body
- * @param {number} now epoch ms, for staleness
- */
-export function parseNewTrains(json, now = Date.now()) {
-  const routes = json?.data?.routes;
-  if (!Array.isArray(routes)) {
-    const msg = json?.errors?.[0]?.message;
-    throw new Error(msg ? `MARTA tracker error: ${msg}` : 'MARTA tracker returned no routes');
-  }
-  const byId = new Map();
-  for (const route of routes) {
+/** Car numbers from a consist, as strings; [] when none are reported. */
+export function carsOf(consist) {
+  return Array.isArray(consist) ? consist.map((c) => String(c).trim()).filter(Boolean) : [];
+}
+
+/** 'confirmed' (a new car is listed), 'possible' (no cars listed), or null. */
+export function classifyTrain(cars, line) {
+  if (cars.some((c) => Number(c) >= NEW_CAR_MIN)) return 'confirmed';
+  if (cars.length === 0 && POSSIBLE_LINES.has(line)) return 'possible';
+  return null;
+}
+
+// What OTP knows, keyed by bare vehicle id ("MARTA:116" → "116"), plus a
+// route-id → line map.
+function indexOtp(json) {
+  const lineByRoute = new Map();
+  const byVehicle = new Map();
+  for (const route of json?.data?.routes ?? []) {
     const line = normalizeTrainLine(String(route?.shortName ?? '').toUpperCase());
     if (!TRAIN_LINES[line]) continue;
-    for (const pattern of route.patterns ?? []) {
-      for (const v of pattern?.vehiclePositions ?? []) {
-        if (!isNewTrain(v)) continue;
-        const lat = toNum(v.lat);
-        const lon = toNum(v.lon);
-        const updatedAt = Date.parse(v.lastUpdate);
-        if (lat == null || lon == null || !Number.isFinite(updatedAt)) continue;
-        const ageMs = Math.max(0, now - updatedAt);
-        if (ageMs > DROP_AFTER_MS) continue;
-        const id = String(v.vehicleId ?? v.label);
-        const prev = byId.get(id);
-        if (prev && prev.updatedAt >= updatedAt) continue;
+    const routeId = String(route.gtfsId ?? '').replace(/^[^:]*:/, '');
+    if (routeId) lineByRoute.set(routeId, line);
+    for (const p of route.patterns ?? []) {
+      for (const v of p?.vehiclePositions ?? []) {
+        const id = String(v?.vehicleId ?? '').replace(/^[^:]*:/, '');
+        if (!id) continue;
         const rel = v.stopRelationship;
-        byId.set(id, {
-          id,
-          label: v.label.trim(),
+        byVehicle.set(id, {
           line,
           headsign: v.trip?.tripHeadsign || null,
-          lat,
-          lon,
-          updatedAt,
-          ageMs,
-          stale: ageMs > STALE_AFTER_MS,
           nextStop: rel?.stop?.name ? displayName(rel.stop.name) : null,
           stopStatus: rel?.status ?? null,
-          nearest: nearestStation(lat, lon, line),
-          sharedTrunk: SHARED_TRUNK_LINES.has(line) && lat < LINDBERGH_LAT,
         });
       }
     }
   }
-  return sortTrains([...byId.values()].map((t) => ({ ...t, missing: false })));
+  return { lineByRoute, byVehicle };
+}
+
+/**
+ * Turn the vehicle server's response (and, optionally, OTP's) into the new
+ * trains currently in service: confirmed by car number, or possible. Sorted;
+ * malformed and stale vehicles are skipped.
+ *
+ * @param {any} vehiclesJson vehicle server GraphQL response body
+ * @param {any} otpJson OTP GraphQL response body, or null if it failed
+ * @param {number} now epoch ms, for staleness
+ */
+export function parseNewTrains(vehiclesJson, otpJson, now = Date.now()) {
+  const vehicles = vehiclesJson?.data?.vehiclePositions;
+  if (!Array.isArray(vehicles)) {
+    const msg = vehiclesJson?.errors?.[0]?.message;
+    throw new Error(msg ? `MARTA tracker error: ${msg}` : 'MARTA tracker returned no vehicles');
+  }
+  const { lineByRoute, byVehicle } = indexOtp(otpJson);
+  const out = [];
+  for (const v of vehicles) {
+    const id = String(v?.vehicleId ?? '').trim();
+    const run = Number(id);
+    // Rail runs are numbered below 1000; buses and the streetcar are higher.
+    if (!id || !Number.isInteger(run) || run <= 0 || run >= 1000) continue;
+    const lat = toNum(v.lat);
+    const lon = toNum(v.lon);
+    const updatedAt = Date.parse(v.eventTime);
+    if (lat == null || lon == null || !Number.isFinite(updatedAt)) continue;
+    const ageMs = Math.max(0, now - updatedAt);
+    if (ageMs > DROP_AFTER_MS) continue;
+    const otp = byVehicle.get(id);
+    const line =
+      lineByRoute.get(String(v.routeId ?? '')) ??
+      otp?.line ??
+      LINE_BY_RUN_HUNDREDS[Math.floor(run / 100)];
+    if (!TRAIN_LINES[line] || line === 'streetcar') continue;
+    const cars = carsOf(v.consist);
+    const confidence = classifyTrain(cars, line);
+    if (!confidence) continue;
+    out.push({
+      id,
+      label: id,
+      line,
+      confidence,
+      cars,
+      headsign: otp?.headsign ?? null,
+      lat,
+      lon,
+      updatedAt,
+      ageMs,
+      stale: ageMs > STALE_AFTER_MS,
+      nextStop: otp?.nextStop ?? null,
+      stopStatus: otp?.stopStatus ?? null,
+      nearest: nearestStation(lat, lon, line),
+      sharedTrunk: SHARED_TRUNK_LINES.has(line) && lat < LINDBERGH_LAT,
+      missing: false,
+    });
+  }
+  return sortTrains(out);
 }
 
 const LINE_ORDER = Object.keys(TRAIN_LINES);
@@ -137,27 +190,33 @@ const LINE_ORDER = Object.keys(TRAIN_LINES);
 // Live trains first, then ones not moving, then missing ones.
 const statusRank = (t) => (t.missing ? 2 : t.parked ? 1 : 0);
 
-/** Live trains first, then not-moving, then missing; then by line and tracker ID. */
+/**
+ * Live trains first, then not-moving, then missing; confirmed before possible;
+ * then by line and run number.
+ */
 export function sortTrains(trains) {
   return [...trains].sort(
     (a, b) =>
       statusRank(a) - statusRank(b) ||
+      Number(a.confidence !== 'confirmed') - Number(b.confidence !== 'confirmed') ||
       LINE_ORDER.indexOf(a.line) - LINE_ORDER.indexOf(b.line) ||
       a.label.localeCompare(b.label, undefined, { numeric: true }),
   );
 }
 
-// "Last seen" handling. The new trains drop in and out of MARTA's tracker:
-// a train vanishes from the response entirely (not just goes stale) and
-// reappears minutes later, while its regular run keeps tracking in the rail
-// API. Measured on launch day: one train missing for 30s, back for 2 min,
-// gone again; another vanished with a 29s-old position. Shown raw, the count
-// flapped 2 → 1 → 3 → 1. So a train that drops out stays on the page, marked
-// missing, until its last position is LAST_SEEN_MS old.
+// "Last seen" handling. On launch day the new trains dropped in and out of
+// MARTA's map backend (the page's first source): a train vanished from the
+// response entirely and reappeared minutes later. Measured: one train missing
+// for 30s, back for 2 min, gone again; another vanished with a 29s-old
+// position. Shown raw, the count flapped 2 → 1 → 3 → 1. The vehicle server
+// tracks runs more steadily, but a train can still drop out (or briefly report
+// its cars, flipping it out of "possible"), so a train that disappears stays on
+// the page, marked missing, until its last position is LAST_SEEN_MS old.
 export const LAST_SEEN_MS = 15 * 60_000;
-// The Blue train's tracker ID also changed between appearances (9999 → 9518
-// → 9528). A train with a new ID on the same line, this close to where a
-// missing one was last seen, is taken to be the same train and replaces it.
+// IDs can change between appearances (on launch day a Blue train in the map
+// backend came back as 9999 → 9518 → 9528). A train with a new ID on the same
+// line, this close to where a missing one was last seen, is taken to be the
+// same train and replaces it.
 export const REPLACE_WITHIN_M = 2_000;
 
 // "Not moving" handling. On launch day a labeled vehicle (1812) sat at the
@@ -223,16 +282,32 @@ export function mergeWithLastSeen(prev, live, now = Date.now()) {
   return sortTrains([...live.map((t) => withStillness(t, prevById.get(t.id))), ...kept]);
 }
 
-/** POST the query and parse the result. Throws on HTTP or GraphQL failure. */
-export async function fetchNewTrains({ signal, now } = {}) {
-  const res = await fetch(OTP_URL, {
+async function postGraphql(url, query, signal) {
+  const res = await fetch(url, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ query: NEW_TRAINS_QUERY }),
+    body: JSON.stringify({ query }),
     signal,
   });
   if (!res.ok) throw new Error(`MARTA tracker returned HTTP ${res.status}`);
-  return parseNewTrains(await res.json(), now ?? Date.now());
+  return res.json();
+}
+
+/**
+ * Query both endpoints in parallel and parse. Throws if the vehicle server
+ * fails; an OTP failure only costs destinations and next stops.
+ */
+export async function fetchNewTrains({ signal, now } = {}) {
+  const [vehicles, otp] = await Promise.allSettled([
+    postGraphql(VEHICLES_URL, VEHICLES_QUERY, signal),
+    postGraphql(OTP_URL, OTP_QUERY, signal),
+  ]);
+  if (vehicles.status === 'rejected') throw vehicles.reason;
+  return parseNewTrains(
+    vehicles.value,
+    otp.status === 'fulfilled' ? otp.value : null,
+    now ?? Date.now(),
+  );
 }
 
 // "AIRPORT Station" / "Arts Center Station" → "Airport" / "Arts Center".
