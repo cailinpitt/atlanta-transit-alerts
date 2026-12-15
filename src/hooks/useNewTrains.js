@@ -7,7 +7,7 @@ import { fetchNewTrains, mergeWithLastSeen } from '../lib/newTrains.js';
 // when it comes back, so a phone left in a pocket costs nothing. Trains that
 // drop out of the feed are kept, marked `missing`, by mergeWithLastSeen; that
 // memory lives only in this hook (nothing is written to browser storage), as
-// does the list of runs recently seen with old cars (see rememberOldCarRuns).
+// does the list of runs that recently reported new cars (rememberNewCarRuns).
 export const POLL_MS = 15_000;
 
 /**
@@ -25,8 +25,8 @@ export function useNewTrains(intervalMs = POLL_MS) {
   const [checkedAt, setCheckedAt] = useState(null);
   const [loading, setLoading] = useState(false);
   const inflight = useRef(null);
-  // Runs recently seen with old cars, so a blank car list doesn't promote them.
-  const oldCarRuns = useRef(new Map());
+  // Runs that recently reported new cars, so a blank car list doesn't drop them.
+  const newCarRuns = useRef(new Map());
 
   const load = useCallback(async () => {
     inflight.current?.abort();
@@ -34,7 +34,7 @@ export function useNewTrains(intervalMs = POLL_MS) {
     inflight.current = ctrl;
     setLoading(true);
     try {
-      const next = await fetchNewTrains({ signal: ctrl.signal, oldCarRuns: oldCarRuns.current });
+      const next = await fetchNewTrains({ signal: ctrl.signal, newCarRuns: newCarRuns.current });
       if (ctrl.signal.aborted) return;
       setTrains((prev) => mergeWithLastSeen(prev, next, Date.now()));
       setError(null);

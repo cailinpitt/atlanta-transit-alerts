@@ -7,14 +7,13 @@
 // that server reports each train's `consist`: the numbers of the cars in it.
 // The legacy fleet is numbered 1xx–7xx; the new cars are 10xx (1033 + 1036
 // and 1037 + 1040 ran in November testing; car 1028 was in service on launch
-// day). So:
+// day). The page shows only trains with a car numbered 1000 or above.
 //
-//   confirmed  any car numbered 1000 or above.
-//   possible   a fresh Red, Gold, or Blue train with no car numbers at all.
-//              On launch day MARTA left the consist blank on exactly the
-//              trains riders reported as new (Blue 116, and the Red/Gold runs
-//              406 and 306), while nearly every legacy train in service listed
-//              its cars. Green is excluded: no new trains run there.
+// A blank consist proves nothing either way. On launch day it was blank on
+// new trains (Red 410 ran 34 minutes as 1024 + 1021 before MARTA listed the
+// cars) and on old ones (at afternoon rush, seven Red/Gold runs at once, most
+// of them legacy trains mid-swap). Showing blanks as "possible" put ~8 trains
+// on the map when 3–4 were new, so blanks are left off.
 //
 // The map backend (OTP, same host) adds what the vehicle server lacks: which
 // line a route id is, each train's destination, and its next stop. It's
@@ -68,17 +67,14 @@ export const STALE_AFTER_MS = 2 * 60_000;
 
 // Car numbers at or above this are the new CQ400 fleet.
 export const NEW_CAR_MIN = 1000;
-// Legacy trains also go blank sometimes: on launch day Red 410 listed its old
-// cars for half an hour, reversed them at a terminal, then reported no cars at
-// all, which made it look "possible". So a run that listed only old cars on
-// the same trip, within this window, isn't promoted on a blank consist.
-// Keyed by trip because run numbers move between trains at terminals: the same
-// day, Blue run 106 was an old train until Hamilton E. Holmes and left on its
-// next trip as new cars 1025 + 1028. The memory is per page session (kept by
-// the hook), so a freshly opened page can't apply it yet.
-export const OLD_CARS_MEMORY_MS = 30 * 60_000;
-// Lines a new train can run on without its car numbers being reported.
-const POSSIBLE_LINES = new Set(['red', 'gold', 'blue']);
+// A confirmed run whose consist then goes blank stays confirmed, with its last
+// reported cars, for this long (Red 410 confirmed at 14:05 on launch day, then
+// went blank again 20 minutes later while still running). The run is dropped
+// as soon as it lists old cars instead: run numbers move between trains at
+// terminals (Blue 106 was an old train until Hamilton E. Holmes, then left as
+// 1025 + 1028; Gold 305 went from 1020 + 1017 back to old cars). The memory is
+// per page session, kept by the hook.
+export const NEW_CARS_MEMORY_MS = 60 * 60_000;
 // Fallback when OTP can't name the route: run numbers are grouped by line.
 const LINE_BY_RUN_HUNDREDS = { 1: 'blue', 2: 'green', 3: 'gold', 4: 'red' };
 
@@ -101,11 +97,9 @@ export function carsOf(consist) {
   return Array.isArray(consist) ? consist.map((c) => String(c).trim()).filter(Boolean) : [];
 }
 
-/** 'confirmed' (a new car is listed), 'possible' (no cars listed), or null. */
-export function classifyTrain(cars, line) {
-  if (cars.some((c) => Number(c) >= NEW_CAR_MIN)) return 'confirmed';
-  if (cars.length === 0 && POSSIBLE_LINES.has(line)) return 'possible';
-  return null;
+/** Does this list of car numbers include a new CQ400 car? */
+export function hasNewCar(cars) {
+  return cars.some((c) => Number(c) >= NEW_CAR_MIN);
 }
 
 // Rail runs: vehicle ids below 1000. Buses and the streetcar are higher, and
@@ -118,20 +112,21 @@ function railRunId(v) {
 }
 
 /**
- * Record, in `seen` (run id → { at, tripId }), every rail run that currently
- * lists only legacy cars, and forget entries older than OLD_CARS_MEMORY_MS.
+ * Update `seen` (run id → { cars, at }) from a vehicle server response: runs
+ * listing a new car are recorded, runs listing only old cars are forgotten,
+ * blank runs are left alone, and entries older than NEW_CARS_MEMORY_MS expire.
  *
- * @param {Map<string, number>} seen mutated in place
+ * @param {Map<string, {cars: string[], at: number}>} seen mutated in place
  */
-export function rememberOldCarRuns(seen, vehiclesJson, now = Date.now()) {
+export function rememberNewCarRuns(seen, vehiclesJson, now = Date.now()) {
   for (const v of vehiclesJson?.data?.vehiclePositions ?? []) {
     const id = railRunId(v);
     if (!id) continue;
     const cars = carsOf(v.consist);
-    if (cars.length > 0 && classifyTrain(cars, 'red') !== 'confirmed')
-      seen.set(id, { at: now, tripId: String(v.tripId ?? '') });
+    if (hasNewCar(cars)) seen.set(id, { cars, at: now });
+    else if (cars.length > 0) seen.delete(id);
   }
-  for (const [id, { at }] of seen) if (now - at > OLD_CARS_MEMORY_MS) seen.delete(id);
+  for (const [id, { at }] of seen) if (now - at > NEW_CARS_MEMORY_MS) seen.delete(id);
   return seen;
 }
 
@@ -164,16 +159,17 @@ function indexOtp(json) {
 
 /**
  * Turn the vehicle server's response (and, optionally, OTP's) into the new
- * trains currently in service: confirmed by car number, or possible. Sorted;
- * malformed and stale vehicles are skipped.
+ * trains currently in service: those listing a 1000-series car, plus blank
+ * runs that listed one recently (`newCarRuns`). Sorted; malformed and stale
+ * vehicles are skipped.
  *
  * @param {any} vehiclesJson vehicle server GraphQL response body
  * @param {any} otpJson OTP GraphQL response body, or null if it failed
  * @param {number} now epoch ms, for staleness
- * @param {Map<string, number>} [oldCarRuns] runs recently seen with only old
- *   cars (rememberOldCarRuns); these aren't promoted to "possible"
+ * @param {Map<string, {cars: string[], at: number}>} [newCarRuns] runs that
+ *   recently listed a new car (rememberNewCarRuns)
  */
-export function parseNewTrains(vehiclesJson, otpJson, now = Date.now(), oldCarRuns = new Map()) {
+export function parseNewTrains(vehiclesJson, otpJson, now = Date.now(), newCarRuns = new Map()) {
   const vehicles = vehiclesJson?.data?.vehiclePositions;
   if (!Array.isArray(vehicles)) {
     const msg = vehiclesJson?.errors?.[0]?.message;
@@ -197,23 +193,20 @@ export function parseNewTrains(vehiclesJson, otpJson, now = Date.now(), oldCarRu
       otp?.line ??
       LINE_BY_RUN_HUNDREDS[Math.floor(run / 100)];
     if (!TRAIN_LINES[line] || line === 'streetcar') continue;
-    const cars = carsOf(v.consist);
-    const confidence = classifyTrain(cars, line);
-    if (!confidence) continue;
-    const old = oldCarRuns.get(id);
-    if (
-      confidence === 'possible' &&
-      old &&
-      old.tripId === String(v.tripId ?? '') &&
-      now - old.at <= OLD_CARS_MEMORY_MS
-    )
-      continue;
+    let cars = carsOf(v.consist);
+    let carsReportedAt = updatedAt;
+    if (!hasNewCar(cars)) {
+      const remembered = cars.length === 0 ? newCarRuns.get(id) : null;
+      if (!remembered || now - remembered.at > NEW_CARS_MEMORY_MS) continue;
+      cars = remembered.cars;
+      carsReportedAt = remembered.at;
+    }
     out.push({
       id,
       label: id,
       line,
-      confidence,
       cars,
+      carsReportedAt,
       headsign: otp?.headsign ?? null,
       lat,
       lon,
@@ -236,14 +229,13 @@ const LINE_ORDER = Object.keys(TRAIN_LINES);
 const statusRank = (t) => (t.missing ? 2 : t.parked ? 1 : 0);
 
 /**
- * Live trains first, then not-moving, then missing; confirmed before possible;
- * then by line and run number.
+ * Live trains first, then not-moving, then missing; then by line and run
+ * number.
  */
 export function sortTrains(trains) {
   return [...trains].sort(
     (a, b) =>
       statusRank(a) - statusRank(b) ||
-      Number(a.confidence !== 'confirmed') - Number(b.confidence !== 'confirmed') ||
       LINE_ORDER.indexOf(a.line) - LINE_ORDER.indexOf(b.line) ||
       a.label.localeCompare(b.label, undefined, { numeric: true }),
   );
@@ -254,8 +246,8 @@ export function sortTrains(trains) {
 // response entirely and reappeared minutes later. Measured: one train missing
 // for 30s, back for 2 min, gone again; another vanished with a 29s-old
 // position. Shown raw, the count flapped 2 → 1 → 3 → 1. The vehicle server
-// tracks runs more steadily, but a train can still drop out (or briefly report
-// its cars, flipping it out of "possible"), so a train that disappears stays on
+// tracks runs more steadily, but a train can still drop out, so a train that
+// disappears stays on
 // the page, marked missing, until its last position is LAST_SEEN_MS old.
 export const LAST_SEEN_MS = 15 * 60_000;
 // IDs can change between appearances (on launch day a Blue train in the map
@@ -341,21 +333,21 @@ async function postGraphql(url, query, signal) {
 /**
  * Query both endpoints in parallel and parse. Throws if the vehicle server
  * fails; an OTP failure only costs destinations and next stops. Pass the same
- * `oldCarRuns` map on every poll; it's updated in place.
+ * `newCarRuns` map on every poll; it's updated in place.
  */
-export async function fetchNewTrains({ signal, now, oldCarRuns = new Map() } = {}) {
+export async function fetchNewTrains({ signal, now, newCarRuns = new Map() } = {}) {
   const [vehicles, otp] = await Promise.allSettled([
     postGraphql(VEHICLES_URL, VEHICLES_QUERY, signal),
     postGraphql(OTP_URL, OTP_QUERY, signal),
   ]);
   if (vehicles.status === 'rejected') throw vehicles.reason;
   const at = now ?? Date.now();
-  rememberOldCarRuns(oldCarRuns, vehicles.value, at);
+  rememberNewCarRuns(newCarRuns, vehicles.value, at);
   return parseNewTrains(
     vehicles.value,
     otp.status === 'fulfilled' ? otp.value : null,
     at,
-    oldCarRuns,
+    newCarRuns,
   );
 }
 

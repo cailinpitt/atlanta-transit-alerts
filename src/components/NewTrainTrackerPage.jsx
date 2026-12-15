@@ -94,14 +94,13 @@ export default function NewTrainTrackerPage() {
               MARTA's live train map
             </a>
             , checked every 15 seconds while this page is open. MARTA reports the car numbers in
-            most trains, and the new cars are numbered in the 1000s (the old fleet is 100–700s).
+            each train, and the new cars are numbered in the 1000s (the old fleet is 100–700s).
           </p>
           <p>
-            A train with a 1000-series car is <strong>confirmed</strong>, and its card lists the car
-            numbers so you can check them on the train. MARTA hasn't been reporting car numbers for
-            every new train, so a Red, Gold, or Blue train with no car numbers at all is shown as{' '}
-            <strong>unconfirmed</strong>: it's likely new, but could be an old train with missing
-            data. The train number is the run number MARTA's own tracker shows.
+            Only trains with a 1000-series car are shown, and each card lists the car numbers so you
+            can check them on the train. MARTA sometimes doesn't report a train's car numbers, so a
+            new train can be missing from the map until it does. The train number is the run number
+            MARTA's own tracker shows.
           </p>
           <p>
             This is unofficial and not affiliated with MARTA. A new train can stop reporting, or be
@@ -119,8 +118,6 @@ function StatusBar({ trains, error, checkedAt, loading, now, onRefresh }) {
   const live = trains?.filter((t) => !t.missing && !t.parked).length ?? 0;
   const missing = trains?.filter((t) => t.missing).length ?? 0;
   const parked = trains?.filter((t) => t.parked && !t.missing).length ?? 0;
-  const confirmed =
-    trains?.filter((t) => !t.missing && !t.parked && t.confidence === 'confirmed').length ?? 0;
   let summary;
   if (trains == null) summary = error ? 'Could not load the tracker' : 'Looking for new trains…';
   else if (live === 0) summary = 'No new trains reporting right now';
@@ -140,13 +137,6 @@ function StatusBar({ trains, error, checkedAt, loading, now, onRefresh }) {
         />
         {summary}
       </span>
-      {live > 0 && (
-        <span className="text-xs text-slate-500 dark:text-slate-400">
-          {confirmed === live
-            ? 'All confirmed by car number'
-            : `${confirmed} confirmed by car number, ${live - confirmed} unconfirmed`}
-        </span>
-      )}
       {parked > 0 && (
         <span className="text-xs text-slate-500 dark:text-slate-400">+ {parked} not moving</span>
       )}
@@ -238,8 +228,7 @@ function TrackerMap({ trains, now }) {
           </span>
         ))}
         <span className="text-xs text-slate-500 dark:text-slate-400 ml-1">
-          Big dots are new trains; a dashed ring means unconfirmed. A dashed line points to the
-          nearest station.
+          Big dots are new trains. A dashed line points to the nearest station.
         </span>
       </div>
       {/* On a phone the full system is too small to read, so the map keeps a
@@ -426,7 +415,7 @@ function RailMapSvg({ map, trains, now, labelFilter, ariaLabel, spacing, overlay
           <a
             key={m.id}
             href={`#train-${m.id}`}
-            aria-label={`${m.confidence === 'confirmed' ? 'New' : 'Possible new'} train ${m.label}${
+            aria-label={`New train ${m.label}${
               m.missing ? ', last seen here' : m.parked ? ', not moving' : ''
             }`}
           >
@@ -454,7 +443,6 @@ function RailMapSvg({ map, trains, now, labelFilter, ariaLabel, spacing, overlay
                   className="dark:[fill:#0d1117]"
                 />
               ) : (
-                // Unconfirmed trains get a dashed ring; confirmed ones a solid one.
                 <circle
                   cx={m.x}
                   cy={m.y}
@@ -462,7 +450,6 @@ function RailMapSvg({ map, trains, now, labelFilter, ariaLabel, spacing, overlay
                   fill={color}
                   stroke="white"
                   strokeWidth={2.5}
-                  strokeDasharray={m.confidence === 'confirmed' ? undefined : '3 2'}
                   className="dark:[stroke:#0d1117]"
                 />
               )}
@@ -537,17 +524,6 @@ function TrainCard({ train, now }) {
         <span className="text-xs text-slate-500 dark:text-slate-400">
           Train <span className="font-semibold tabular-nums">{train.label}</span>
         </span>
-        {!train.missing && !parked && (
-          <span
-            className={`ml-auto text-[11px] font-semibold uppercase tracking-wide ${
-              train.confidence === 'confirmed'
-                ? 'text-emerald-700 dark:text-emerald-400'
-                : 'text-slate-500 dark:text-slate-400'
-            }`}
-          >
-            {train.confidence === 'confirmed' ? 'Confirmed new' : 'Unconfirmed'}
-          </span>
-        )}
         {parked && (
           <span className="ml-auto text-[11px] font-semibold uppercase tracking-wide text-amber-700 dark:text-amber-400">
             Not moving
@@ -563,16 +539,12 @@ function TrainCard({ train, now }) {
         {train.headsign ? `To ${train.headsign}` : 'Destination unknown'}
       </p>
       <p className="text-xs text-slate-500 dark:text-slate-400">
-        {train.cars?.length > 0 ? (
-          <>
-            Cars{' '}
-            <span className="font-semibold tabular-nums text-slate-700 dark:text-slate-200">
-              {train.cars.join(' · ')}
-            </span>
-          </>
-        ) : (
-          'Car numbers not reported'
-        )}
+        Cars{' '}
+        <span className="font-semibold tabular-nums text-slate-700 dark:text-slate-200">
+          {train.cars.join(' · ')}
+        </span>
+        {now - train.carsReportedAt > STALE_AFTER_MS &&
+          ` (last reported ${formatAge(now - train.carsReportedAt)})`}
       </p>
       <ul className="text-sm text-slate-600 dark:text-slate-300 space-y-0.5">
         {train.missing ? (

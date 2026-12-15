@@ -2,17 +2,17 @@ import { describe, expect, it, vi } from 'vitest';
 import { buildMultiLineMap } from '../lib/lineMap.js';
 import {
   carsOf,
-  classifyTrain,
   DROP_AFTER_MS,
   describeLocation,
   fetchNewTrains,
   formatAge,
+  hasNewCar,
   LAST_SEEN_MS,
   mergeWithLastSeen,
+  NEW_CARS_MEMORY_MS,
   nearestStation,
-  OLD_CARS_MEMORY_MS,
   parseNewTrains,
-  rememberOldCarRuns,
+  rememberNewCarRuns,
   STILL_FLAG_MS,
 } from '../lib/newTrains.js';
 
@@ -29,11 +29,11 @@ const VEHICLES = {
   data: {
     vehiclePositions: [
       veh('102', '30149', 33.7548, -84.4396, 10, ['604', '603', '644', '643']), // old, Blue
-      veh('116', '30149', 33.7785, -84.2721, 10, null), // Blue, no cars: possible
-      veh('306', '30150', 33.8603, -84.3393, 13, null), // Gold, no cars: possible
+      veh('116', '30149', 33.7785, -84.2721, 10, null), // no cars: not shown
+      veh('306', '30150', 33.8603, -84.3393, 13, null), // no cars: not shown
       veh('331', '30150', 33.7, -84.42, 20, ['1033', '1036']), // new cars: confirmed
       veh('201', '30151', 33.7566, -84.4026, 1, null), // Green, no cars: excluded
-      veh('406', '30152', 33.7543, -84.3912, 21, null), // Red, no cars: possible
+      veh('406', '30152', 33.7543, -84.3912, 21, ['1024', '1021']), // new cars, Red
       veh('403', '30152', 33.9439, -84.3573, 3 * 3600, null), // stale (hours old)
       veh('2303', '29140', 33.75, -84.39, 10, null), // a bus
     ],
@@ -65,21 +65,12 @@ const OTP = {
   },
 };
 
-describe('classifyTrain', () => {
-  it('confirms a train with a 1000-series car', () => {
-    expect(classifyTrain(['1033', '1036'], 'gold')).toBe('confirmed');
-    expect(classifyTrain(['1028', '1027', '620', '619'], 'red')).toBe('confirmed');
-  });
-
-  it('marks a Red/Gold/Blue train with no cars reported as possible', () => {
-    expect(classifyTrain([], 'blue')).toBe('possible');
-    expect(classifyTrain([], 'red')).toBe('possible');
-  });
-
-  it('ignores old cars and Green trains without new cars', () => {
-    expect(classifyTrain(['604', '603', '644', '643'], 'blue')).toBeNull();
-    expect(classifyTrain([], 'green')).toBeNull();
-    expect(classifyTrain(['1033'], 'green')).toBe('confirmed');
+describe('hasNewCar', () => {
+  it('spots a 1000-series car among the cars', () => {
+    expect(hasNewCar(['1033', '1036'])).toBe(true);
+    expect(hasNewCar(['1028', '1027', '620', '619'])).toBe(true);
+    expect(hasNewCar(['604', '603', '644', '643'])).toBe(false);
+    expect(hasNewCar([])).toBe(false);
   });
 
   it('reads car numbers defensively', () => {
@@ -89,13 +80,11 @@ describe('classifyTrain', () => {
 });
 
 describe('parseNewTrains', () => {
-  it('keeps confirmed and possible trains, confirmed first', () => {
+  it('keeps only trains listing a new car', () => {
     const trains = parseNewTrains(VEHICLES, OTP, NOW);
-    expect(trains.map((t) => [t.id, t.line, t.confidence])).toEqual([
-      ['331', 'gold', 'confirmed'],
-      ['116', 'blue', 'possible'],
-      ['306', 'gold', 'possible'],
-      ['406', 'red', 'possible'],
+    expect(trains.map((t) => [t.id, t.line])).toEqual([
+      ['331', 'gold'],
+      ['406', 'red'],
     ]);
     expect(trains[0].cars).toEqual(['1033', '1036']);
   });
@@ -109,8 +98,6 @@ describe('parseNewTrains', () => {
     const trains = parseNewTrains(VEHICLES, null, NOW);
     expect(trains.map((t) => [t.id, t.line])).toEqual([
       ['331', 'gold'],
-      ['116', 'blue'],
-      ['306', 'gold'],
       ['406', 'red'],
     ]);
     expect(trains.every((t) => t.headsign === null)).toBe(true);
@@ -120,8 +107,8 @@ describe('parseNewTrains', () => {
     const json = {
       data: {
         vehiclePositions: [
-          veh('116', '30149', 33.77, -84.27, DROP_AFTER_MS / 1000 + 5, null),
-          veh('117', '30149', 33.77, -84.27, 180, null),
+          veh('116', '30149', 33.77, -84.27, DROP_AFTER_MS / 1000 + 5, ['1025']),
+          veh('117', '30149', 33.77, -84.27, 180, ['1028']),
         ],
       },
     };
@@ -144,59 +131,36 @@ describe('parseNewTrains', () => {
     expect(parseNewTrains(json, null, NOW)).toEqual([]);
   });
 
-  it("doesn't promote a run that recently listed old cars", () => {
+  it('keeps a confirmed run while its car list is blank', () => {
     const blank = { data: { vehiclePositions: [veh('410', '30152', 33.64, -84.45, 10, null)] } };
-    const withCars = {
-      data: { vehiclePositions: [veh('410', '30152', 33.64, -84.45, 10, ['133', '134'])] },
+    const newCars = {
+      data: { vehiclePositions: [veh('410', '30152', 33.64, -84.45, 10, ['1024', '1021'])] },
     };
-    const seen = rememberOldCarRuns(new Map(), withCars, NOW - 60_000);
-    expect(seen.has('410')).toBe(true);
-    expect(parseNewTrains(blank, null, NOW, seen)).toEqual([]);
-    // Without that history it would look possible; and the memory expires.
-    expect(parseNewTrains(blank, null, NOW).map((t) => t.id)).toEqual(['410']);
-    const later = NOW + OLD_CARS_MEMORY_MS;
-    rememberOldCarRuns(seen, blank, later);
-    expect(seen.has('410')).toBe(false);
-    const blankLater = {
-      data: {
-        vehiclePositions: [
-          { ...blank.data.vehiclePositions[0], eventTime: new Date(later).toISOString() },
-        ],
-      },
-    };
-    expect(parseNewTrains(blankLater, null, later, seen).map((t) => t.id)).toEqual(['410']);
+    const seen = rememberNewCarRuns(new Map(), newCars, NOW - 20 * 60_000);
+    rememberNewCarRuns(seen, blank, NOW);
+    const [train] = parseNewTrains(blank, null, NOW, seen);
+    expect(train).toMatchObject({ id: '410', cars: ['1024', '1021'] });
+    expect(train.carsReportedAt).toBe(NOW - 20 * 60_000);
+    // Blank with no history: not shown.
+    expect(parseNewTrains(blank, null, NOW)).toEqual([]);
   });
 
-  it('forgets old cars once the run starts a new trip', () => {
-    const before = {
-      data: {
-        vehiclePositions: [
-          { ...veh('106', '30149', 33.75, -84.47, 10, ['114', '113']), tripId: 'TCSU1159W' },
-        ],
-      },
+  it('drops a remembered run once it lists old cars or the memory expires', () => {
+    const newCars = {
+      data: { vehiclePositions: [veh('305', '30150', 33.8, -84.37, 10, ['1020', '1017'])] },
     };
-    const after = {
-      data: {
-        vehiclePositions: [
-          { ...veh('106', '30149', 33.75, -84.47, 10, null), tripId: 'TCSU1054E' },
-        ],
-      },
+    const oldCars = {
+      data: { vehiclePositions: [veh('305', '30150', 33.8, -84.37, 10, ['116', '115'])] },
     };
-    const seen = rememberOldCarRuns(new Map(), before, NOW - 60_000);
-    expect(parseNewTrains(after, null, NOW, seen).map((t) => t.id)).toEqual(['106']);
-  });
+    const seen = rememberNewCarRuns(new Map(), newCars, NOW);
+    rememberNewCarRuns(seen, oldCars, NOW);
+    expect(seen.has('305')).toBe(false);
+    expect(parseNewTrains(oldCars, null, NOW, seen)).toEqual([]);
 
-  it('remembers old-car runs but not new-car ones', () => {
-    const json = {
-      data: {
-        vehiclePositions: [
-          veh('331', '30150', 33.7, -84.42, 5, ['1033', '1036']),
-          veh('102', '30149', 33.75, -84.44, 5, ['604', '603']),
-          veh('2303', '29140', 33.75, -84.39, 5, ['604']),
-        ],
-      },
-    };
-    expect([...rememberOldCarRuns(new Map(), json, NOW).keys()]).toEqual(['102']);
+    rememberNewCarRuns(seen, newCars, NOW);
+    const later = NOW + NEW_CARS_MEMORY_MS + 1;
+    rememberNewCarRuns(seen, { data: { vehiclePositions: [] } }, later);
+    expect(seen.has('305')).toBe(false);
   });
 
   it('throws on an error response', () => {
@@ -214,7 +178,7 @@ describe('fetchNewTrains', () => {
     vi.stubGlobal('fetch', fetchMock);
     try {
       const trains = await fetchNewTrains({ now: NOW });
-      expect(trains).toHaveLength(4);
+      expect(trains).toHaveLength(2);
       expect(fetchMock).toHaveBeenCalledTimes(2);
       expect(trains.find((t) => t.id === '406').headsign).toBe('Airport');
     } finally {
@@ -233,7 +197,7 @@ describe('fetchNewTrains', () => {
     );
     try {
       const trains = await fetchNewTrains({ now: NOW });
-      expect(trains).toHaveLength(4);
+      expect(trains).toHaveLength(2);
     } finally {
       vi.unstubAllGlobals();
     }
