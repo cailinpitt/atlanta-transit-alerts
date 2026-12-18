@@ -220,7 +220,27 @@ export function parseNewTrains(vehiclesJson, otpJson, now = Date.now(), newCarRu
       missing: false,
     });
   }
-  return sortTrains(out);
+  return sortTrains(dedupeByCars(out));
+}
+
+// One train, two run numbers: on launch day MARTA listed cars 1029 + 1032
+// under Blue 109 (running eastbound) and Blue 108 (sitting at Hamilton E.
+// Holmes, the next scheduled departure) at the same time. Trains that share a
+// new car are the same train, so keep one: a run listing the cars now beats one
+// only remembered (carsReportedAt older than its position), then the most
+// recent position.
+function dedupeByCars(trains) {
+  const listingNow = (t) => t.carsReportedAt >= t.updatedAt;
+  const better = (a, b) =>
+    listingNow(a) !== listingNow(b) ? listingNow(a) : a.updatedAt > b.updatedAt;
+  const kept = [];
+  for (const t of trains) {
+    const newCars = t.cars.filter((c) => Number(c) >= NEW_CAR_MIN);
+    const i = kept.findIndex((k) => k.cars.some((c) => newCars.includes(c)));
+    if (i === -1) kept.push(t);
+    else if (better(t, kept[i])) kept[i] = t;
+  }
+  return kept;
 }
 
 const LINE_ORDER = Object.keys(TRAIN_LINES);

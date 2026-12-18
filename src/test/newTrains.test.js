@@ -131,6 +131,35 @@ describe('parseNewTrains', () => {
     expect(parseNewTrains(json, null, NOW)).toEqual([]);
   });
 
+  it('shows a train listed under two run numbers once', () => {
+    const json = {
+      data: {
+        vehiclePositions: [
+          veh('108', '30149', 33.7545, -84.4695, 110, ['1032', '1029']), // at Holmes, older
+          veh('109', '30149', 33.7566, -84.4025, 5, ['1029', '1032']), // running
+        ],
+      },
+    };
+    expect(parseNewTrains(json, null, NOW).map((t) => t.id)).toEqual(['109']);
+  });
+
+  it('prefers a run listing the cars over one only remembered', () => {
+    const seen = rememberNewCarRuns(
+      new Map(),
+      { data: { vehiclePositions: [veh('410', '30152', 33.9, -84.35, 10, ['1024', '1021'])] } },
+      NOW - 10 * 60_000,
+    );
+    const json = {
+      data: {
+        vehiclePositions: [
+          veh('410', '30152', 33.746, -84.398, 2, null), // blank, remembered
+          veh('404', '30152', 33.816, -84.373, 20, ['1024', '1021']), // listing now
+        ],
+      },
+    };
+    expect(parseNewTrains(json, null, NOW, seen).map((t) => t.id)).toEqual(['404']);
+  });
+
   it('keeps a confirmed run while its car list is blank', () => {
     const blank = { data: { vehiclePositions: [veh('410', '30152', 33.64, -84.45, 10, null)] } };
     const newCars = {
