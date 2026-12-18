@@ -12,6 +12,7 @@ import RecentActivityGantt from './components/RecentActivityGantt.jsx';
 import SignalBreakdown from './components/SignalBreakdown.jsx';
 import SummaryStats from './components/SummaryStats.jsx';
 import Timeline from './components/Timeline.jsx';
+import WrappedBanner from './components/WrappedBanner.jsx';
 import { useDarkMode } from './hooks/useDarkMode.js';
 import { useNow } from './hooks/useNow.js';
 import {
@@ -437,6 +438,8 @@ export default function App() {
         )}
         {data && (
           <>
+            <WrappedBanner />
+
             {/* Forward-looking strip: departures MARTA has announced won't run
                 but haven't yet reached their scheduled time. Sits above the
                 status block, separate from the live-disruption cards. */}

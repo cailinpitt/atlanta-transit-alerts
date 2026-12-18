@@ -1,0 +1,20 @@
+{
+  "bus": {
+    "quote": "See the {year} wrapped for MARTA buses:",
+    "intro": "🚌 This is the {year} wrapped for MARTA buses! A look back at bunching, speeds, and detours.",
+    "bus-bunches": "We posted {distinct} different bus bunches from {from} to {to}. The same buses posted twice only count once.",
+    "bus-bunch-biggest": "The biggest bus bunches we posted had {size} buses. That happened {times}.",
+    "bus-bunch-routes": "Route {route} had the most bunches lasting {minutes} minutes or more, {count} from {from} to {to}.",
+    "bus-bunch-hours": "Bus bunches lasting {minutes} minutes or more most often start around {hour}, going by vehicle positions from {from} to {to}.",
+    "bus-clock": "Weekday buses were slowest around {hour}, averaging {mph} mph.",
+    "bus-slowest-routes": "The slowest bus route was Route {route} ({name}) at {mph} mph, stops and traffic included.",
+    "detour-routes": "The routes with the most detour alerts since {from}: {list}."
+  },
+  "train": {
+    "quote": "See the {year} wrapped for MARTA trains and the Streetcar:",
+    "intro": "🚇 This is the {year} wrapped for MARTA trains and the Streetcar! Here's how the year went.",
+    "rail-cancellations": "MARTA announced {count} cancelled train trips since {from}. Here's every day.",
+    "elevator-days": "The {station} elevator {number} was listed out on {days} of {total} days.",
+    "streetcar-vans": "Vans covered some or all Streetcar service on {days} days since {from}, including {run} in a row."
+  }
+}

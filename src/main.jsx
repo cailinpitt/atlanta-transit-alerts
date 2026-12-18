@@ -32,6 +32,7 @@ const StatsPage = lazy(() => import('./components/StatsPage.jsx'));
 const SubscribePage = lazy(() => import('./components/SubscribePage.jsx'));
 const SystemHealthPage = lazy(() => import('./components/SystemHealthPage.jsx'));
 const WeekPage = lazy(() => import('./components/WeekPage.jsx'));
+const WrappedPage = lazy(() => import('./components/WrappedPage.jsx'));
 
 // Client-side routing. GitHub Pages serves `404.html` (a copy of `index.html`)
 // for any unknown path, so the SPA boots and we dispatch to the right page
@@ -57,6 +58,7 @@ const WeekPage = lazy(() => import('./components/WeekPage.jsx'));
 //   /accessibility → elevator/escalator outage archive
 //   /system/trains → mode-wide health dashboard for MARTA rail
 //   /system/buses  → mode-wide health dashboard for buses
+//   /2026-wrapped  → year in review
 //   /newtraintracker → live map of MARTA's new CQ400 trains
 const path = window.location.pathname;
 const eventMatch = /^\/event\/([^/?#]+)(?:\/resolved)?\/?$/.exec(path);
@@ -75,6 +77,7 @@ const systemMatch = /^\/system\/(trains|buses)\/?$/.exec(path);
 const aboutMatch = /^\/about\/?$/.exec(path);
 const subscribeMatch = /^\/subscribe\/?$/.exec(path);
 const privacyMatch = /^\/privacy\/?$/.exec(path);
+const wrappedMatch = /^\/2026-wrapped\/?$/.exec(path);
 const newTrainTrackerMatch = /^\/newtraintracker\/?$/i.exec(path);
 
 let page;
@@ -108,6 +111,8 @@ if (eventMatch) {
   page = <AboutPage />;
 } else if (subscribeMatch) {
   page = <SubscribePage />;
+} else if (wrappedMatch) {
+  page = <WrappedPage />;
 } else if (privacyMatch) {
   page = <PrivacyPage />;
 } else if (newTrainTrackerMatch) {

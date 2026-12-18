@@ -1,0 +1,1318 @@
+{
+  "schema_version": 1,
+  "city": "atlanta",
+  "year": 2026,
+  "generated_at": 1797600792846,
+  "manifest_path": "positions/manifests/ba0adb872e5546dc189c2918bb5e6351b6aa83207c3f8b8b5a7a007b6dcc6b7c.json",
+  "window": {
+    "from": "2026-09-28",
+    "to": "2026-12-17",
+    "days": 81
+  },
+  "notes": [
+    "Speeds are measured between consecutive position reports in a straight line, include stops and traffic, and leave out layover at trip ends.",
+    "Rail run times are timed terminal to terminal from train positions; \"late\" is the delay MARTA’s own rail feed reports.",
+    "Periods when position collection was down are left out."
+  ],
+  "excluded": {
+    "bus_internal_route_id_rows": 4454611,
+    "bus_unmapped_route_id_rows": 0,
+    "bus_rows": 31169758,
+    "rail_delay_null_share": 3.3,
+    "rail_delay_out_of_range_share": 0.04,
+    "rail_gap_dates": ["2026-10-28", "2026-10-29", "2026-10-30", "2026-11-05"],
+    "bus_gap_dates": ["2026-10-30", "2026-11-05"],
+    "crowding": "not summarized (faulty occupancy sensors on a few vehicles)"
+  },
+  "bus": {
+    "system_mph": 16.4,
+    "miles": 3128444,
+    "vehicles_seen": 423,
+    "routes": [
+      {
+        "route": "1",
+        "name": "Joseph E. Lowery Blvd / 17th St",
+        "mph": 11.2,
+        "hours_observed": 2194,
+        "miles": 26520
+      },
+      {
+        "route": "11",
+        "name": "Defoor Avenue / Virginia Highland",
+        "mph": 11.5,
+        "hours_observed": 2839,
+        "miles": 33227
+      },
+      {
+        "route": "2",
+        "name": "Donald Lee Hollowell/Ponce de Leon",
+        "mph": 12.2,
+        "hours_observed": 5620,
+        "miles": 70499
+      },
+      {
+        "route": "23",
+        "name": "Peachtree Road / Buckhead",
+        "mph": 12.2,
+        "hours_observed": 4131,
+        "miles": 53285
+      },
+      {
+        "route": "A",
+        "name": "Rapid A Line",
+        "mph": 12.5,
+        "hours_observed": 2498,
+        "miles": 34111
+      },
+      {
+        "route": "3",
+        "name": "Martin Luther King Jr Drive",
+        "mph": 13.1,
+        "hours_observed": 3248,
+        "miles": 44600
+      },
+      {
+        "route": "39",
+        "name": "Buford Highway",
+        "mph": 13.3,
+        "hours_observed": 5270,
+        "miles": 73734
+      },
+      {
+        "route": "48",
+        "name": "I-85 Access Road / North Brookhaven",
+        "mph": 13.3,
+        "hours_observed": 1308,
+        "miles": 18074
+      },
+      {
+        "route": "10",
+        "name": "AUC / Hollywood Road",
+        "mph": 13.4,
+        "hours_observed": 2358,
+        "miles": 32253
+      },
+      {
+        "route": "78",
+        "name": "Cleveland Avenue",
+        "mph": 13.5,
+        "hours_observed": 3085,
+        "miles": 44248
+      },
+      {
+        "route": "51",
+        "name": "Joseph E. Boone / Ralph McGill",
+        "mph": 13.6,
+        "hours_observed": 2994,
+        "miles": 42675
+      },
+      {
+        "route": "15",
+        "name": "Clifton Road / Candler Road",
+        "mph": 13.6,
+        "hours_observed": 5520,
+        "miles": 77402
+      },
+      {
+        "route": "7",
+        "name": "Boulevard / McDonough Boulevard",
+        "mph": 13.7,
+        "hours_observed": 5081,
+        "miles": 71600
+      },
+      {
+        "route": "17",
+        "name": "Clairmont Rd / North Druid Hills Rd",
+        "mph": 13.8,
+        "hours_observed": 2123,
+        "miles": 30322
+      },
+      {
+        "route": "49",
+        "name": "McDonough Boulevard / Hill Street",
+        "mph": 13.8,
+        "hours_observed": 3514,
+        "miles": 50564
+      },
+      {
+        "route": "95",
+        "name": "Metropolitan Parkway",
+        "mph": 14.4,
+        "hours_observed": 2340,
+        "miles": 36244
+      },
+      {
+        "route": "12",
+        "name": "Howell Mill Road",
+        "mph": 14.5,
+        "hours_observed": 2664,
+        "miles": 40325
+      },
+      {
+        "route": "21",
+        "name": "Memorial Drive ITP",
+        "mph": 14.8,
+        "hours_observed": 2197,
+        "miles": 33540
+      },
+      {
+        "route": "5",
+        "name": "Piedmont Rd / Sandy Springs",
+        "mph": 14.8,
+        "hours_observed": 3990,
+        "miles": 61234
+      },
+      {
+        "route": "68",
+        "name": "Donnelly Avenue / Beecher",
+        "mph": 15,
+        "hours_observed": 430,
+        "miles": 6884
+      },
+      {
+        "route": "81",
+        "name": "Venetian Hills",
+        "mph": 15.1,
+        "hours_observed": 1717,
+        "miles": 27242
+      },
+      {
+        "route": "88",
+        "name": "Dunwoody Village / Georgetown",
+        "mph": 15.3,
+        "hours_observed": 1185,
+        "miles": 19174
+      },
+      {
+        "route": "83",
+        "name": "Campbellton Road",
+        "mph": 15.3,
+        "hours_observed": 3777,
+        "miles": 60008
+      },
+      {
+        "route": "42",
+        "name": "McDaniel Street / Pryor Road",
+        "mph": 15.7,
+        "hours_observed": 2467,
+        "miles": 40563
+      },
+      {
+        "route": "74",
+        "name": "Flat Shoals Road",
+        "mph": 15.9,
+        "hours_observed": 2432,
+        "miles": 39360
+      },
+      {
+        "route": "22",
+        "name": "Glenwood",
+        "mph": 15.9,
+        "hours_observed": 2671,
+        "miles": 43683
+      },
+      {
+        "route": "46",
+        "name": "I-85 Access Road / Briarwood",
+        "mph": 16,
+        "hours_observed": 595,
+        "miles": 10196
+      },
+      {
+        "route": "114",
+        "name": "Columbia Dr / Snapfinger Woods Dr",
+        "mph": 16.1,
+        "hours_observed": 3450,
+        "miles": 56770
+      },
+      {
+        "route": "71",
+        "name": "Cascade Road",
+        "mph": 16.4,
+        "hours_observed": 2169,
+        "miles": 36477
+      },
+      {
+        "route": "162",
+        "name": "Stanton Road / Alison Court",
+        "mph": 16.5,
+        "hours_observed": 1312,
+        "miles": 23771
+      },
+      {
+        "route": "34",
+        "name": "2nd Avenue / Clifton Springs Road",
+        "mph": 16.6,
+        "hours_observed": 1163,
+        "miles": 19884
+      },
+      {
+        "route": "121",
+        "name": "Memorial Drive OTP / Pleasantdale",
+        "mph": 16.7,
+        "hours_observed": 4394,
+        "miles": 75364
+      },
+      {
+        "route": "26",
+        "name": "James Jackson Pkwy / Perry Blvd",
+        "mph": 16.7,
+        "hours_observed": 2382,
+        "miles": 41987
+      },
+      {
+        "route": "66",
+        "name": "Brownlee Road / Harbin Road",
+        "mph": 16.7,
+        "hours_observed": 1247,
+        "miles": 21599
+      },
+      {
+        "route": "96",
+        "name": "Dogwood Drive / Virginia Avenue",
+        "mph": 16.8,
+        "hours_observed": 2540,
+        "miles": 45922
+      },
+      {
+        "route": "84",
+        "name": "Washington/Camp Creek Marketplace",
+        "mph": 16.8,
+        "hours_observed": 3226,
+        "miles": 55928
+      },
+      {
+        "route": "128",
+        "name": "Valley Brook Road",
+        "mph": 16.8,
+        "hours_observed": 470,
+        "miles": 8753
+      },
+      {
+        "route": "118",
+        "name": "Rockbridge Road",
+        "mph": 16.8,
+        "hours_observed": 2315,
+        "miles": 39548
+      },
+      {
+        "route": "52",
+        "name": "Marietta Road",
+        "mph": 16.9,
+        "hours_observed": 536,
+        "miles": 9531
+      },
+      {
+        "route": "120",
+        "name": "East Ponce De Leon Avenue",
+        "mph": 16.9,
+        "hours_observed": 1503,
+        "miles": 26295
+      },
+      {
+        "route": "55",
+        "name": "Jonesboro Road",
+        "mph": 16.9,
+        "hours_observed": 3597,
+        "miles": 62282
+      },
+      {
+        "route": "117",
+        "name": "Stone Mountain / Panola Road",
+        "mph": 17,
+        "hours_observed": 2229,
+        "miles": 38802
+      },
+      {
+        "route": "4",
+        "name": "Moreland Avenue",
+        "mph": 17,
+        "hours_observed": 1105,
+        "miles": 19657
+      },
+      {
+        "route": "125",
+        "name": "Clarkston / Embry Hills",
+        "mph": 17,
+        "hours_observed": 3305,
+        "miles": 58024
+      },
+      {
+        "route": "87",
+        "name": "Roswell Road / Dunwoody",
+        "mph": 17,
+        "hours_observed": 3834,
+        "miles": 66772
+      },
+      {
+        "route": "67",
+        "name": "Peyton Place",
+        "mph": 17.1,
+        "hours_observed": 320,
+        "miles": 5988
+      },
+      {
+        "route": "165",
+        "name": "Fairburn Road / Camp Creek Parkway",
+        "mph": 17.2,
+        "hours_observed": 4974,
+        "miles": 87034
+      },
+      {
+        "route": "75",
+        "name": "Lawrenceville Highway",
+        "mph": 17.3,
+        "hours_observed": 3593,
+        "miles": 62842
+      },
+      {
+        "route": "132",
+        "name": "Tilly Mill Road",
+        "mph": 17.7,
+        "hours_observed": 594,
+        "miles": 11268
+      },
+      {
+        "route": "193",
+        "name": "Morrow / Jonesboro",
+        "mph": 17.9,
+        "hours_observed": 4526,
+        "miles": 82277
+      },
+      {
+        "route": "73",
+        "name": "Fulton Industrial Boulevard",
+        "mph": 17.9,
+        "hours_observed": 3537,
+        "miles": 65051
+      },
+      {
+        "route": "115",
+        "name": "Covington Highway",
+        "mph": 18.3,
+        "hours_observed": 4505,
+        "miles": 83709
+      },
+      {
+        "route": "111",
+        "name": "South Hairston Rd/Wesley Chapel Rd",
+        "mph": 18.3,
+        "hours_observed": 1866,
+        "miles": 34980
+      },
+      {
+        "route": "119",
+        "name": "Hairston Road",
+        "mph": 18.6,
+        "hours_observed": 1497,
+        "miles": 28769
+      },
+      {
+        "route": "197",
+        "name": "Battle Creek Road",
+        "mph": 18.8,
+        "hours_observed": 1401,
+        "miles": 26844
+      },
+      {
+        "route": "189",
+        "name": "Scofield Road / Creel Road",
+        "mph": 18.8,
+        "hours_observed": 1495,
+        "miles": 28795
+      },
+      {
+        "route": "89",
+        "name": "Old National Highway",
+        "mph": 18.8,
+        "hours_observed": 5200,
+        "miles": 100322
+      },
+      {
+        "route": "185",
+        "name": "Alpharetta",
+        "mph": 19.1,
+        "hours_observed": 3037,
+        "miles": 58546
+      },
+      {
+        "route": "116",
+        "name": "Redan Road",
+        "mph": 19.2,
+        "hours_observed": 2432,
+        "miles": 47656
+      },
+      {
+        "route": "32",
+        "name": "Bouldercrest Road",
+        "mph": 19.3,
+        "hours_observed": 1635,
+        "miles": 32204
+      },
+      {
+        "route": "85",
+        "name": "Roswell",
+        "mph": 19.4,
+        "hours_observed": 1944,
+        "miles": 38470
+      },
+      {
+        "route": "187",
+        "name": "Godby Road / Sullivan Road",
+        "mph": 19.4,
+        "hours_observed": 1462,
+        "miles": 30351
+      },
+      {
+        "route": "104",
+        "name": "Winters Chapel Road",
+        "mph": 20.1,
+        "hours_observed": 1156,
+        "miles": 24217
+      },
+      {
+        "route": "80",
+        "name": "Headland Drive / Sandtown",
+        "mph": 20.1,
+        "hours_observed": 1922,
+        "miles": 39414
+      },
+      {
+        "route": "140",
+        "name": "North Point Parkway",
+        "mph": 20.6,
+        "hours_observed": 6016,
+        "miles": 125149
+      },
+      {
+        "route": "178",
+        "name": "Mount Zion Road",
+        "mph": 20.7,
+        "hours_observed": 1415,
+        "miles": 30607
+      },
+      {
+        "route": "180",
+        "name": "Roosevelt Highway",
+        "mph": 21.8,
+        "hours_observed": 3940,
+        "miles": 87559
+      },
+      {
+        "route": "20",
+        "name": "South DeKalb / Downtown Atlanta",
+        "mph": 22.7,
+        "hours_observed": 3321,
+        "miles": 76786
+      },
+      {
+        "route": "184",
+        "name": "Buffington Road",
+        "mph": 23,
+        "hours_observed": 1894,
+        "miles": 45190
+      },
+      {
+        "route": "182",
+        "name": "South Fulton Parkway",
+        "mph": 25.6,
+        "hours_observed": 1591,
+        "miles": 41598
+      }
+    ],
+    "speed_by_day_hour": [
+      [
+        20.7,
+        null,
+        null,
+        null,
+        22.2,
+        19.4,
+        17.2,
+        15.6,
+        15.7,
+        16.1,
+        16.3,
+        15.9,
+        15.7,
+        15.4,
+        15.1,
+        14.4,
+        14,
+        14,
+        15.3,
+        16.9,
+        17.5,
+        17.7,
+        18.5,
+        18.9
+      ],
+      [
+        20.4,
+        null,
+        null,
+        null,
+        21.8,
+        19.4,
+        17.2,
+        15.6,
+        15.3,
+        15.7,
+        16.1,
+        15.9,
+        15.5,
+        15.3,
+        14.8,
+        14.1,
+        13.4,
+        13.3,
+        14.7,
+        16.5,
+        17.2,
+        17.5,
+        18,
+        18.5
+      ],
+      [
+        20.3,
+        null,
+        null,
+        null,
+        21.8,
+        19.3,
+        17.3,
+        15.4,
+        15.1,
+        15.7,
+        16.1,
+        15.6,
+        15.6,
+        15.1,
+        14.8,
+        14.2,
+        13.4,
+        13.2,
+        14.4,
+        16.3,
+        17,
+        17.6,
+        18.1,
+        18.4
+      ],
+      [
+        20.1,
+        null,
+        null,
+        null,
+        22.6,
+        19.1,
+        17.1,
+        15.6,
+        15.3,
+        15.7,
+        15.8,
+        15.7,
+        15.4,
+        15.1,
+        14.7,
+        14,
+        13.4,
+        13.2,
+        14.4,
+        16.2,
+        17,
+        17.4,
+        17.9,
+        18.5
+      ],
+      [
+        20.1,
+        null,
+        null,
+        null,
+        null,
+        19.2,
+        17.4,
+        16.1,
+        16.1,
+        16.3,
+        16.1,
+        15.7,
+        15.4,
+        15,
+        14.4,
+        14,
+        13.6,
+        13.9,
+        14.7,
+        16.2,
+        16.7,
+        17.3,
+        17.6,
+        18.1
+      ],
+      [
+        19.8,
+        null,
+        null,
+        null,
+        null,
+        20.6,
+        18.4,
+        18,
+        17.8,
+        17.2,
+        16.6,
+        15.9,
+        16,
+        15.4,
+        15.4,
+        15.4,
+        15.4,
+        15.5,
+        16.1,
+        16.5,
+        17.1,
+        17.4,
+        17.8,
+        18.3
+      ],
+      [
+        20.5,
+        null,
+        null,
+        null,
+        null,
+        20.6,
+        19.3,
+        18.7,
+        18.3,
+        17.5,
+        17.2,
+        16.5,
+        16.2,
+        16.1,
+        16.2,
+        16.1,
+        15.8,
+        15.8,
+        16.5,
+        17.3,
+        17.6,
+        18.1,
+        18.5,
+        19
+      ]
+    ],
+    "weekday_speed_by_hour": [
+      {
+        "hour": 0,
+        "mph": 20.3,
+        "hours": 3924
+      },
+      {
+        "hour": 1,
+        "mph": 22.9,
+        "hours": 803
+      },
+      {
+        "hour": 2,
+        "mph": 15.7,
+        "hours": 20
+      },
+      {
+        "hour": 3,
+        "mph": 30.8,
+        "hours": 110
+      },
+      {
+        "hour": 4,
+        "mph": 22.2,
+        "hours": 2557
+      },
+      {
+        "hour": 5,
+        "mph": 19.3,
+        "hours": 6499
+      },
+      {
+        "hour": 6,
+        "mph": 17.2,
+        "hours": 6971
+      },
+      {
+        "hour": 7,
+        "mph": 15.6,
+        "hours": 7317
+      },
+      {
+        "hour": 8,
+        "mph": 15.5,
+        "hours": 7468
+      },
+      {
+        "hour": 9,
+        "mph": 15.9,
+        "hours": 7209
+      },
+      {
+        "hour": 10,
+        "mph": 16.1,
+        "hours": 6938
+      },
+      {
+        "hour": 11,
+        "mph": 15.8,
+        "hours": 6992
+      },
+      {
+        "hour": 12,
+        "mph": 15.5,
+        "hours": 7124
+      },
+      {
+        "hour": 13,
+        "mph": 15.2,
+        "hours": 7211
+      },
+      {
+        "hour": 14,
+        "mph": 14.8,
+        "hours": 7208
+      },
+      {
+        "hour": 15,
+        "mph": 14.1,
+        "hours": 7599
+      },
+      {
+        "hour": 16,
+        "mph": 13.6,
+        "hours": 7967
+      },
+      {
+        "hour": 17,
+        "mph": 13.5,
+        "hours": 8031
+      },
+      {
+        "hour": 18,
+        "mph": 14.7,
+        "hours": 7710
+      },
+      {
+        "hour": 19,
+        "mph": 16.4,
+        "hours": 6963
+      },
+      {
+        "hour": 20,
+        "mph": 17.1,
+        "hours": 6427
+      },
+      {
+        "hour": 21,
+        "mph": 17.5,
+        "hours": 6086
+      },
+      {
+        "hour": 22,
+        "mph": 18,
+        "hours": 5817
+      },
+      {
+        "hour": 23,
+        "mph": 18.5,
+        "hours": 5575
+      }
+    ],
+    "fleet_by_hour": {
+      "weekday": [
+        101, 26, 6, 6, 56, 149, 172, 175, 175, 173, 171, 171, 171, 171, 170, 177, 180, 179, 178,
+        172, 164, 156, 150, 144
+      ],
+      "weekend": [
+        95, 25, 7, 1, 20, 100, 138, 145, 147, 148, 149, 152, 153, 154, 155, 159, 162, 162, 161, 157,
+        150, 141, 137, 130
+      ]
+    },
+    "top_vehicle": {
+      "id": "5127",
+      "miles": 20683,
+      "routes": 10
+    },
+    "busiest_day": {
+      "date": "2026-09-30",
+      "miles": 43452,
+      "mph": 15.88
+    },
+    "quietest_day": {
+      "date": "2026-12-12",
+      "miles": 28263,
+      "mph": 16.27
+    },
+    "slowest_day": {
+      "date": "2026-11-06",
+      "miles": 38001,
+      "mph": 15.73
+    },
+    "fastest_day": {
+      "date": "2026-11-26",
+      "miles": 35938,
+      "mph": 17.87
+    },
+    "days": [
+      {
+        "date": "2026-09-28",
+        "miles": 42947,
+        "mph": 16.38
+      },
+      {
+        "date": "2026-09-29",
+        "miles": 43245,
+        "mph": 16.3
+      },
+      {
+        "date": "2026-09-30",
+        "miles": 43452,
+        "mph": 15.88
+      },
+      {
+        "date": "2026-10-01",
+        "miles": 43417,
+        "mph": 15.95
+      },
+      {
+        "date": "2026-10-02",
+        "miles": 41427,
+        "mph": 16.22
+      },
+      {
+        "date": "2026-10-03",
+        "miles": 38754,
+        "mph": 17.34
+      },
+      {
+        "date": "2026-10-04",
+        "miles": 34510,
+        "mph": 17.51
+      },
+      {
+        "date": "2026-10-05",
+        "miles": 41705,
+        "mph": 16.51
+      },
+      {
+        "date": "2026-10-06",
+        "miles": 41822,
+        "mph": 16.36
+      },
+      {
+        "date": "2026-10-07",
+        "miles": 40168,
+        "mph": 16.15
+      },
+      {
+        "date": "2026-10-08",
+        "miles": 39736,
+        "mph": 15.92
+      },
+      {
+        "date": "2026-10-09",
+        "miles": 41253,
+        "mph": 16.05
+      },
+      {
+        "date": "2026-10-10",
+        "miles": 32973,
+        "mph": 17.21
+      },
+      {
+        "date": "2026-10-11",
+        "miles": 35826,
+        "mph": 17.48
+      },
+      {
+        "date": "2026-10-12",
+        "miles": 40362,
+        "mph": 16.64
+      },
+      {
+        "date": "2026-10-13",
+        "miles": 42562,
+        "mph": 16.11
+      },
+      {
+        "date": "2026-10-14",
+        "miles": 41451,
+        "mph": 16.06
+      },
+      {
+        "date": "2026-10-15",
+        "miles": 40403,
+        "mph": 15.92
+      },
+      {
+        "date": "2026-10-16",
+        "miles": 39127,
+        "mph": 16.01
+      },
+      {
+        "date": "2026-10-17",
+        "miles": 35651,
+        "mph": 16.56
+      },
+      {
+        "date": "2026-10-18",
+        "miles": 32925,
+        "mph": 17.41
+      },
+      {
+        "date": "2026-10-19",
+        "miles": 37274,
+        "mph": 16.33
+      },
+      {
+        "date": "2026-10-20",
+        "miles": 36637,
+        "mph": 16.06
+      },
+      {
+        "date": "2026-10-21",
+        "miles": 40577,
+        "mph": 16.12
+      },
+      {
+        "date": "2026-10-22",
+        "miles": 41599,
+        "mph": 16.06
+      },
+      {
+        "date": "2026-10-23",
+        "miles": 38926,
+        "mph": 16.15
+      },
+      {
+        "date": "2026-10-24",
+        "miles": 37982,
+        "mph": 16.88
+      },
+      {
+        "date": "2026-10-25",
+        "miles": 35633,
+        "mph": 17.44
+      },
+      {
+        "date": "2026-10-26",
+        "miles": 40469,
+        "mph": 16.5
+      },
+      {
+        "date": "2026-10-27",
+        "miles": 41774,
+        "mph": 16.23
+      },
+      {
+        "date": "2026-10-28",
+        "miles": 43405,
+        "mph": 15.79
+      },
+      {
+        "date": "2026-10-29",
+        "miles": 43041,
+        "mph": 15.88
+      },
+      {
+        "date": "2026-10-31",
+        "miles": 37272,
+        "mph": 16.82
+      },
+      {
+        "date": "2026-11-01",
+        "miles": 37487,
+        "mph": 17.38
+      },
+      {
+        "date": "2026-11-02",
+        "miles": 41702,
+        "mph": 16.36
+      },
+      {
+        "date": "2026-11-03",
+        "miles": 40708,
+        "mph": 16.03
+      },
+      {
+        "date": "2026-11-04",
+        "miles": 39222,
+        "mph": 15.83
+      },
+      {
+        "date": "2026-11-06",
+        "miles": 38001,
+        "mph": 15.73
+      },
+      {
+        "date": "2026-11-07",
+        "miles": 33886,
+        "mph": 16.74
+      },
+      {
+        "date": "2026-11-08",
+        "miles": 34405,
+        "mph": 17.16
+      },
+      {
+        "date": "2026-11-09",
+        "miles": 38620,
+        "mph": 16.15
+      },
+      {
+        "date": "2026-11-10",
+        "miles": 39713,
+        "mph": 16.03
+      },
+      {
+        "date": "2026-11-11",
+        "miles": 38511,
+        "mph": 15.97
+      },
+      {
+        "date": "2026-11-12",
+        "miles": 40210,
+        "mph": 15.96
+      },
+      {
+        "date": "2026-11-13",
+        "miles": 40060,
+        "mph": 16.36
+      },
+      {
+        "date": "2026-11-14",
+        "miles": 36437,
+        "mph": 17.18
+      },
+      {
+        "date": "2026-11-15",
+        "miles": 37234,
+        "mph": 17.71
+      },
+      {
+        "date": "2026-11-16",
+        "miles": 38326,
+        "mph": 16.53
+      },
+      {
+        "date": "2026-11-17",
+        "miles": 39512,
+        "mph": 16.12
+      },
+      {
+        "date": "2026-11-18",
+        "miles": 40582,
+        "mph": 16.08
+      },
+      {
+        "date": "2026-11-19",
+        "miles": 38710,
+        "mph": 15.9
+      },
+      {
+        "date": "2026-11-20",
+        "miles": 37773,
+        "mph": 16.07
+      },
+      {
+        "date": "2026-11-21",
+        "miles": 38340,
+        "mph": 16.7
+      },
+      {
+        "date": "2026-11-22",
+        "miles": 36254,
+        "mph": 17.5
+      },
+      {
+        "date": "2026-11-23",
+        "miles": 40647,
+        "mph": 16.54
+      },
+      {
+        "date": "2026-11-24",
+        "miles": 42159,
+        "mph": 16.53
+      },
+      {
+        "date": "2026-11-25",
+        "miles": 41974,
+        "mph": 16.81
+      },
+      {
+        "date": "2026-11-26",
+        "miles": 35938,
+        "mph": 17.87
+      },
+      {
+        "date": "2026-11-27",
+        "miles": 38641,
+        "mph": 17.36
+      },
+      {
+        "date": "2026-11-28",
+        "miles": 35437,
+        "mph": 17.71
+      },
+      {
+        "date": "2026-11-29",
+        "miles": 35318,
+        "mph": 17.73
+      },
+      {
+        "date": "2026-11-30",
+        "miles": 38882,
+        "mph": 16.48
+      },
+      {
+        "date": "2026-12-01",
+        "miles": 39366,
+        "mph": 16.01
+      },
+      {
+        "date": "2026-12-02",
+        "miles": 38526,
+        "mph": 16.15
+      },
+      {
+        "date": "2026-12-03",
+        "miles": 37051,
+        "mph": 16.01
+      },
+      {
+        "date": "2026-12-04",
+        "miles": 33607,
+        "mph": 16.24
+      },
+      {
+        "date": "2026-12-05",
+        "miles": 33800,
+        "mph": 16.85
+      },
+      {
+        "date": "2026-12-06",
+        "miles": 36019,
+        "mph": 17.31
+      },
+      {
+        "date": "2026-12-07",
+        "miles": 37764,
+        "mph": 16.39
+      },
+      {
+        "date": "2026-12-08",
+        "miles": 40015,
+        "mph": 15.94
+      },
+      {
+        "date": "2026-12-09",
+        "miles": 38951,
+        "mph": 16.07
+      },
+      {
+        "date": "2026-12-10",
+        "miles": 38760,
+        "mph": 15.73
+      },
+      {
+        "date": "2026-12-11",
+        "miles": 37568,
+        "mph": 16.01
+      },
+      {
+        "date": "2026-12-12",
+        "miles": 28263,
+        "mph": 16.27
+      },
+      {
+        "date": "2026-12-13",
+        "miles": 35967,
+        "mph": 17.53
+      },
+      {
+        "date": "2026-12-14",
+        "miles": 37085,
+        "mph": 16.27
+      },
+      {
+        "date": "2026-12-15",
+        "miles": 39901,
+        "mph": 15.97
+      },
+      {
+        "date": "2026-12-16",
+        "miles": 39278,
+        "mph": 15.82
+      },
+      {
+        "date": "2026-12-17",
+        "miles": 39557,
+        "mph": 15.94
+      }
+    ]
+  },
+  "rail": {
+    "lines": [
+      {
+        "line": "red",
+        "terminals": ["Airport", "North Springs"],
+        "runs": 11423,
+        "median_run_min": 43.9,
+        "p90_run_min": 48.4,
+        "reported_late_5min_share": 14.1,
+        "reported_delay_median_sec": 91
+      },
+      {
+        "line": "gold",
+        "terminals": ["Airport", "Doraville"],
+        "runs": 12296,
+        "median_run_min": 42,
+        "p90_run_min": 48.5,
+        "reported_late_5min_share": 9.2,
+        "reported_delay_median_sec": 73
+      },
+      {
+        "line": "blue",
+        "terminals": ["Hamilton E Holmes", "Indian Creek"],
+        "runs": 12188,
+        "median_run_min": 32,
+        "p90_run_min": 36.2,
+        "reported_late_5min_share": 9.5,
+        "reported_delay_median_sec": 67
+      },
+      {
+        "line": "green",
+        "terminals": ["Bankhead", "Edgewood-Candler Park"],
+        "runs": 7872,
+        "median_run_min": 17.1,
+        "p90_run_min": 25,
+        "reported_late_5min_share": 6.7,
+        "reported_delay_median_sec": 50
+      }
+    ],
+    "fleet_by_hour": {
+      "weekday": [
+        16, 8, 2, 1, 7, 20, 32, 35, 35, 33, 32, 32, 32, 32, 32, 35, 37, 37, 36, 30, 23, 17, 16, 16
+      ],
+      "weekend": [
+        17, 8, 2, 1, 1, 4, 19, 23, 23, 24, 24, 24, 25, 24, 24, 24, 24, 24, 23, 23, 21, 18, 18, 18
+      ]
+    }
+  },
+  "streetcar": {
+    "mph": 5.1,
+    "miles": 8777,
+    "fleet_by_hour": {
+      "weekday": [0, 0, 0, 0, 0, 0, 0, 0, 1, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 1],
+      "weekend": [0, 0, 0, 0, 0, 0, 0, 0, 1, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 1]
+    }
+  }
+}

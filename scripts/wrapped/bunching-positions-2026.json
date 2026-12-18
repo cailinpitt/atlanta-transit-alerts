@@ -1,0 +1,1770 @@
+{
+ "schema_version": 1,
+ "city": "atlanta",
+ "year": 2026,
+ "generated_at": 1797607502433,
+ "manifest_path": "positions/manifests/ba0adb872e5546dc189c2918bb5e6351b6aa83207c3f8b8b5a7a007b6dcc6b7c.json",
+ "tick_seconds": 30,
+ "reform_minutes": 10,
+ "dropout_seconds": 90,
+ "excluded": {
+  "bus_rows": 31170771,
+  "bus_rows_unknown_trip": 15489,
+  "bus_gap_minutes": 153,
+  "rail_gap_minutes": 4072
+ },
+ "bus": {
+  "total": 558,
+  "window": {
+   "from": "2026-09-28",
+   "to": "2026-12-17",
+   "days": 81
+  },
+  "sensitivity": {
+   "together_5_min": 1189,
+   "together_10_min": 558,
+   "together_15_min": 293,
+   "reform_5_min": 534,
+   "reform_15_min": 565,
+   "no_minimum": 3604
+  },
+  "by_month": {
+   "2026-09": 24,
+   "2026-10": 250,
+   "2026-11": 172,
+   "2026-12": 112
+  },
+  "by_size": {
+   "2": 527,
+   "3": 31
+  },
+  "by_hour": [
+   3,
+   2,
+   0,
+   0,
+   0,
+   3,
+   5,
+   6,
+   12,
+   11,
+   7,
+   13,
+   23,
+   19,
+   31,
+   56,
+   83,
+   81,
+   106,
+   40,
+   31,
+   13,
+   10,
+   3
+  ],
+  "vehicle_hours_by_hour": [
+   6957,
+   1139,
+   26,
+   23,
+   1675,
+   8936,
+   12612,
+   13130,
+   13228,
+   13136,
+   12996,
+   13108,
+   13029,
+   13069,
+   12910,
+   13152,
+   13531,
+   13585,
+   13549,
+   13091,
+   12518,
+   11904,
+   11523,
+   11076
+  ],
+  "routes": [
+   {
+    "route": "15",
+    "bunches": 81,
+    "vehicle_hours": 7154,
+    "per_100_vehicle_hours": 1.1
+   },
+   {
+    "route": "2",
+    "bunches": 76,
+    "vehicle_hours": 7003,
+    "per_100_vehicle_hours": 1.1
+   },
+   {
+    "route": "165",
+    "bunches": 59,
+    "vehicle_hours": 5284,
+    "per_100_vehicle_hours": 1.1
+   },
+   {
+    "route": "5",
+    "bunches": 35,
+    "vehicle_hours": 5170,
+    "per_100_vehicle_hours": 0.7
+   },
+   {
+    "route": "84",
+    "bunches": 27,
+    "vehicle_hours": 4433,
+    "per_100_vehicle_hours": 0.6
+   },
+   {
+    "route": "121",
+    "bunches": 25,
+    "vehicle_hours": 5888,
+    "per_100_vehicle_hours": 0.4
+   },
+   {
+    "route": "73",
+    "bunches": 25,
+    "vehicle_hours": 4931,
+    "per_100_vehicle_hours": 0.5
+   },
+   {
+    "route": "115",
+    "bunches": 24,
+    "vehicle_hours": 5423,
+    "per_100_vehicle_hours": 0.4
+   },
+   {
+    "route": "51",
+    "bunches": 24,
+    "vehicle_hours": 4154,
+    "per_100_vehicle_hours": 0.6
+   },
+   {
+    "route": "95",
+    "bunches": 24,
+    "vehicle_hours": 3826,
+    "per_100_vehicle_hours": 0.6
+   },
+   {
+    "route": "83",
+    "bunches": 20,
+    "vehicle_hours": 5487,
+    "per_100_vehicle_hours": 0.4
+   },
+   {
+    "route": "75",
+    "bunches": 19,
+    "vehicle_hours": 4559,
+    "per_100_vehicle_hours": 0.4
+   },
+   {
+    "route": "114",
+    "bunches": 15,
+    "vehicle_hours": 4148,
+    "per_100_vehicle_hours": 0.4
+   },
+   {
+    "route": "20",
+    "bunches": 13,
+    "vehicle_hours": 4039,
+    "per_100_vehicle_hours": 0.3
+   },
+   {
+    "route": "39",
+    "bunches": 10,
+    "vehicle_hours": 7857,
+    "per_100_vehicle_hours": 0.1
+   },
+   {
+    "route": "7",
+    "bunches": 10,
+    "vehicle_hours": 6427,
+    "per_100_vehicle_hours": 0.2
+   },
+   {
+    "route": "55",
+    "bunches": 8,
+    "vehicle_hours": 4692,
+    "per_100_vehicle_hours": 0.2
+   },
+   {
+    "route": "1",
+    "bunches": 7,
+    "vehicle_hours": 3226,
+    "per_100_vehicle_hours": 0.2
+   },
+   {
+    "route": "21",
+    "bunches": 6,
+    "vehicle_hours": 2741,
+    "per_100_vehicle_hours": 0.2
+   },
+   {
+    "route": "49",
+    "bunches": 6,
+    "vehicle_hours": 4849,
+    "per_100_vehicle_hours": 0.1
+   },
+   {
+    "route": "78",
+    "bunches": 5,
+    "vehicle_hours": 4305,
+    "per_100_vehicle_hours": 0.1
+   },
+   {
+    "route": "11",
+    "bunches": 4,
+    "vehicle_hours": 3252,
+    "per_100_vehicle_hours": 0.1
+   },
+   {
+    "route": "125",
+    "bunches": 4,
+    "vehicle_hours": 4611,
+    "per_100_vehicle_hours": 0.1
+   },
+   {
+    "route": "22",
+    "bunches": 4,
+    "vehicle_hours": 3396,
+    "per_100_vehicle_hours": 0.1
+   },
+   {
+    "route": "23",
+    "bunches": 4,
+    "vehicle_hours": 5725,
+    "per_100_vehicle_hours": 0.1
+   },
+   {
+    "route": "118",
+    "bunches": 3,
+    "vehicle_hours": 2870,
+    "per_100_vehicle_hours": 0.1
+   },
+   {
+    "route": "120",
+    "bunches": 3,
+    "vehicle_hours": 1984,
+    "per_100_vehicle_hours": 0.2
+   },
+   {
+    "route": "A",
+    "bunches": 3,
+    "vehicle_hours": 4652,
+    "per_100_vehicle_hours": 0.1
+   },
+   {
+    "route": "10",
+    "bunches": 2,
+    "vehicle_hours": 3050,
+    "per_100_vehicle_hours": 0.1
+   },
+   {
+    "route": "117",
+    "bunches": 2,
+    "vehicle_hours": 2975,
+    "per_100_vehicle_hours": 0.1
+   },
+   {
+    "route": "12",
+    "bunches": 2,
+    "vehicle_hours": 3749,
+    "per_100_vehicle_hours": 0.1
+   },
+   {
+    "route": "17",
+    "bunches": 1,
+    "vehicle_hours": 3021,
+    "per_100_vehicle_hours": 0
+   },
+   {
+    "route": "185",
+    "bunches": 1,
+    "vehicle_hours": 3643,
+    "per_100_vehicle_hours": 0
+   },
+   {
+    "route": "187",
+    "bunches": 1,
+    "vehicle_hours": 2344,
+    "per_100_vehicle_hours": 0
+   },
+   {
+    "route": "32",
+    "bunches": 1,
+    "vehicle_hours": 2086,
+    "per_100_vehicle_hours": 0
+   },
+   {
+    "route": "4",
+    "bunches": 1,
+    "vehicle_hours": 1658,
+    "per_100_vehicle_hours": 0.1
+   },
+   {
+    "route": "42",
+    "bunches": 1,
+    "vehicle_hours": 3585,
+    "per_100_vehicle_hours": 0
+   },
+   {
+    "route": "74",
+    "bunches": 1,
+    "vehicle_hours": 3000,
+    "per_100_vehicle_hours": 0
+   },
+   {
+    "route": "89",
+    "bunches": 1,
+    "vehicle_hours": 7554,
+    "per_100_vehicle_hours": 0
+   }
+  ],
+  "biggest": [
+   {
+    "route": "121",
+    "direction": "1",
+    "date": "2026-11-10",
+    "start_ts": 1794356760000,
+    "minutes": 13,
+    "peak": 3,
+    "peak_ts": 1794356790000,
+    "peak_span_ft": 158,
+    "peak_vehicles": [
+     "3635",
+     "4712",
+     "5101"
+    ],
+    "lat": 33.90290832519531,
+    "lon": -84.2403335571289,
+    "together_minutes": 13,
+    "pair_minutes": 12,
+    "pair": {
+     "ids": [
+      "3635",
+      "4712"
+     ],
+     "start": 1794356760000,
+     "end": 1794357450000,
+     "ms": 690000
+    }
+   },
+   {
+    "route": "95",
+    "direction": "1",
+    "date": "2026-10-09",
+    "start_ts": 1791582750000,
+    "minutes": 23,
+    "peak": 3,
+    "peak_ts": 1791584070000,
+    "peak_span_ft": 165,
+    "peak_vehicles": [
+     "2329",
+     "3541",
+     "3628"
+    ],
+    "lat": 33.682769775390625,
+    "lon": -84.41603088378906,
+    "together_minutes": 20,
+    "pair_minutes": 19,
+    "pair": {
+     "ids": [
+      "3541",
+      "3628"
+     ],
+     "start": 1791582750000,
+     "end": 1791584100000,
+     "ms": 1140000
+    }
+   },
+   {
+    "route": "15",
+    "direction": "1",
+    "date": "2026-10-09",
+    "start_ts": 1791562830000,
+    "minutes": 20,
+    "peak": 3,
+    "peak_ts": 1791562830000,
+    "peak_span_ft": 191,
+    "peak_vehicles": [
+     "3639",
+     "4731",
+     "3664"
+    ],
+    "lat": 33.77164840698242,
+    "lon": -84.29277801513672,
+    "together_minutes": 20,
+    "pair_minutes": 20,
+    "pair": {
+     "ids": [
+      "3664",
+      "4731"
+     ],
+     "start": 1791562830000,
+     "end": 1791564000000,
+     "ms": 1170000
+    }
+   },
+   {
+    "route": "2",
+    "direction": "0",
+    "date": "2026-10-26",
+    "start_ts": 1793036670000,
+    "minutes": 30,
+    "peak": 3,
+    "peak_ts": 1793038350000,
+    "peak_span_ft": 282,
+    "peak_vehicles": [
+     "3654",
+     "3656",
+     "3662"
+    ],
+    "lat": 33.773780822753906,
+    "lon": -84.3532485961914,
+    "together_minutes": 28,
+    "pair_minutes": 28,
+    "pair": {
+     "ids": [
+      "3656",
+      "3662"
+     ],
+     "start": 1793036670000,
+     "end": 1793038440000,
+     "ms": 1650000
+    }
+   },
+   {
+    "route": "20",
+    "direction": "0",
+    "date": "2026-11-11",
+    "start_ts": 1794438570000,
+    "minutes": 34,
+    "peak": 3,
+    "peak_ts": 1794440580000,
+    "peak_span_ft": 346,
+    "peak_vehicles": [
+     "2310",
+     "3720",
+     "4713"
+    ],
+    "lat": 33.71147155761719,
+    "lon": -84.21016693115234,
+    "together_minutes": 19,
+    "pair_minutes": 18,
+    "pair": {
+     "ids": [
+      "2310",
+      "3720"
+     ],
+     "start": 1794438570000,
+     "end": 1794439650000,
+     "ms": 1080000
+    }
+   },
+   {
+    "route": "165",
+    "direction": "0",
+    "date": "2026-10-30",
+    "start_ts": 1793387610000,
+    "minutes": 22,
+    "peak": 3,
+    "peak_ts": 1793388720000,
+    "peak_span_ft": 358,
+    "peak_vehicles": [
+     "3552",
+     "3628",
+     "3572"
+    ],
+    "lat": 33.75249099731445,
+    "lon": -84.49311828613281,
+    "together_minutes": 19,
+    "pair_minutes": 19,
+    "pair": {
+     "ids": [
+      "3572",
+      "3628"
+     ],
+     "start": 1793387610000,
+     "end": 1793388900000,
+     "ms": 1140000
+    }
+   },
+   {
+    "route": "2",
+    "direction": "1",
+    "date": "2026-10-22",
+    "start_ts": 1792715760000,
+    "minutes": 20,
+    "peak": 3,
+    "peak_ts": 1792716810000,
+    "peak_span_ft": 425,
+    "peak_vehicles": [
+     "4610",
+     "3670",
+     "4599"
+    ],
+    "lat": 33.771759033203125,
+    "lon": -84.38661193847656,
+    "together_minutes": 10,
+    "pair_minutes": 10,
+    "pair": {
+     "ids": [
+      "3670",
+      "4610"
+     ],
+     "start": 1792715760000,
+     "end": 1792716930000,
+     "ms": 600000
+    }
+   },
+   {
+    "route": "84",
+    "direction": "1",
+    "date": "2026-10-29",
+    "start_ts": 1793303820000,
+    "minutes": 20,
+    "peak": 3,
+    "peak_ts": 1793304180000,
+    "peak_span_ft": 457,
+    "peak_vehicles": [
+     "3509",
+     "3629",
+     "3532"
+    ],
+    "lat": 33.647430419921875,
+    "lon": -84.49078369140625,
+    "together_minutes": 16,
+    "pair_minutes": 16,
+    "pair": {
+     "ids": [
+      "3509",
+      "3629"
+     ],
+     "start": 1793303820000,
+     "end": 1793305020000,
+     "ms": 930000
+    }
+   },
+   {
+    "route": "20",
+    "direction": "0",
+    "date": "2026-10-16",
+    "start_ts": 1792152540000,
+    "minutes": 24,
+    "peak": 3,
+    "peak_ts": 1792152540000,
+    "peak_span_ft": 595,
+    "peak_vehicles": [
+     "3673",
+     "4700",
+     "2318"
+    ],
+    "lat": 33.744781494140625,
+    "lon": -84.3980484008789,
+    "together_minutes": 24,
+    "pair_minutes": 16,
+    "pair": {
+     "ids": [
+      "2318",
+      "4700"
+     ],
+     "start": 1792152540000,
+     "end": 1792153980000,
+     "ms": 960000
+    }
+   },
+   {
+    "route": "95",
+    "direction": "0",
+    "date": "2026-10-09",
+    "start_ts": 1791584490000,
+    "minutes": 19,
+    "peak": 3,
+    "peak_ts": 1791584490000,
+    "peak_span_ft": 627,
+    "peak_vehicles": [
+     "3541",
+     "2329",
+     "3628"
+    ],
+    "lat": 33.68128967285156,
+    "lon": -84.40821838378906,
+    "together_minutes": 13,
+    "pair_minutes": 9,
+    "pair": {
+     "ids": [
+      "2329",
+      "3541"
+     ],
+     "start": 1791584490000,
+     "end": 1791585630000,
+     "ms": 510000
+    }
+   },
+   {
+    "route": "5",
+    "direction": "0",
+    "date": "2026-12-09",
+    "start_ts": 1796861910000,
+    "minutes": 18,
+    "peak": 3,
+    "peak_ts": 1796862750000,
+    "peak_span_ft": 647,
+    "peak_vehicles": [
+     "2382",
+     "2370",
+     "2379"
+    ],
+    "lat": 33.831600189208984,
+    "lon": -84.36813354492188,
+    "together_minutes": 18,
+    "pair_minutes": 17,
+    "pair": {
+     "ids": [
+      "2370",
+      "2379"
+     ],
+     "start": 1796861910000,
+     "end": 1796862930000,
+     "ms": 1020000
+    }
+   },
+   {
+    "route": "5",
+    "direction": "0",
+    "date": "2026-11-29",
+    "start_ts": 1795999680000,
+    "minutes": 20,
+    "peak": 3,
+    "peak_ts": 1795999680000,
+    "peak_span_ft": 655,
+    "peak_vehicles": [
+     "5130",
+     "3683",
+     "3690"
+    ],
+    "lat": 33.898948669433594,
+    "lon": -84.38123321533203,
+    "together_minutes": 18,
+    "pair_minutes": 14,
+    "pair": {
+     "ids": [
+      "3690",
+      "5130"
+     ],
+     "start": 1795999680000,
+     "end": 1796000490000,
+     "ms": 810000
+    }
+   }
+  ],
+  "min_together_minutes": 10,
+  "longest": [
+   {
+    "route": "15",
+    "direction": "1",
+    "date": "2026-10-01",
+    "start_ts": 1790891430000,
+    "minutes": 86,
+    "peak": 3,
+    "peak_ts": 1790895300000,
+    "peak_span_ft": 803,
+    "peak_vehicles": [
+     "3640",
+     "4702",
+     "4610"
+    ],
+    "lat": 33.77157974243164,
+    "lon": -84.29289245605469,
+    "together_minutes": 72,
+    "pair_minutes": 65,
+    "pair": {
+     "ids": [
+      "4610",
+      "4702"
+     ],
+     "start": 1790891430000,
+     "end": 1790896530000,
+     "ms": 3870000
+    }
+   },
+   {
+    "route": "165",
+    "direction": "0",
+    "date": "2026-11-26",
+    "start_ts": 1795694520000,
+    "minutes": 62,
+    "peak": 2,
+    "peak_ts": 1795694520000,
+    "peak_span_ft": 566,
+    "peak_vehicles": [
+     "5141",
+     "3510"
+    ],
+    "lat": 33.64799880981445,
+    "lon": -84.44918823242188,
+    "together_minutes": 52,
+    "pair_minutes": 52,
+    "pair": {
+     "ids": [
+      "3510",
+      "5141"
+     ],
+     "start": 1795694520000,
+     "end": 1795698210000,
+     "ms": 3120000
+    }
+   },
+   {
+    "route": "75",
+    "direction": "0",
+    "date": "2026-10-08",
+    "start_ts": 1791494790000,
+    "minutes": 66,
+    "peak": 2,
+    "peak_ts": 1791494790000,
+    "peak_span_ft": 640,
+    "peak_vehicles": [
+     "4695",
+     "3635"
+    ],
+    "lat": 33.775638580322266,
+    "lon": -84.29450988769531,
+    "together_minutes": 50,
+    "pair_minutes": 50,
+    "pair": {
+     "ids": [
+      "3635",
+      "4695"
+     ],
+     "start": 1791494790000,
+     "end": 1791498750000,
+     "ms": 3000000
+    }
+   },
+   {
+    "route": "115",
+    "direction": "0",
+    "date": "2026-10-09",
+    "start_ts": 1791587310000,
+    "minutes": 56,
+    "peak": 2,
+    "peak_ts": 1791587310000,
+    "peak_span_ft": 482,
+    "peak_vehicles": [
+     "3662",
+     "4728"
+    ],
+    "lat": 33.69765090942383,
+    "lon": -84.10308837890625,
+    "together_minutes": 48,
+    "pair_minutes": 48,
+    "pair": {
+     "ids": [
+      "3662",
+      "4728"
+     ],
+     "start": 1791587310000,
+     "end": 1791590640000,
+     "ms": 2850000
+    }
+   },
+   {
+    "route": "15",
+    "direction": "1",
+    "date": "2026-11-18",
+    "start_ts": 1795036380000,
+    "minutes": 69,
+    "peak": 2,
+    "peak_ts": 1795036380000,
+    "peak_span_ft": 792,
+    "peak_vehicles": [
+     "4695",
+     "3635"
+    ],
+    "lat": 33.81425857543945,
+    "lon": -84.3341293334961,
+    "together_minutes": 47,
+    "pair_minutes": 47,
+    "pair": {
+     "ids": [
+      "3635",
+      "4695"
+     ],
+     "start": 1795036380000,
+     "end": 1795040520000,
+     "ms": 2820000
+    }
+   },
+   {
+    "route": "125",
+    "direction": "0",
+    "date": "2026-10-29",
+    "start_ts": 1793312010000,
+    "minutes": 58,
+    "peak": 2,
+    "peak_ts": 1793312010000,
+    "peak_span_ft": 227,
+    "peak_vehicles": [
+     "5134",
+     "4686"
+    ],
+    "lat": 33.78499984741211,
+    "lon": -84.2368392944336,
+    "together_minutes": 45,
+    "pair_minutes": 45,
+    "pair": {
+     "ids": [
+      "4686",
+      "5134"
+     ],
+     "start": 1793312010000,
+     "end": 1793315490000,
+     "ms": 2670000
+    }
+   },
+   {
+    "route": "115",
+    "direction": "1",
+    "date": "2026-11-13",
+    "start_ts": 1794602400000,
+    "minutes": 59,
+    "peak": 2,
+    "peak_ts": 1794602400000,
+    "peak_span_ft": 718,
+    "peak_vehicles": [
+     "2305",
+     "4609"
+    ],
+    "lat": 33.77595138549805,
+    "lon": -84.2688980102539,
+    "together_minutes": 44,
+    "pair_minutes": 44,
+    "pair": {
+     "ids": [
+      "2305",
+      "4609"
+     ],
+     "start": 1794602400000,
+     "end": 1794605940000,
+     "ms": 2610000
+    }
+   },
+   {
+    "route": "165",
+    "direction": "1",
+    "date": "2026-11-26",
+    "start_ts": 1795690830000,
+    "minutes": 53,
+    "peak": 2,
+    "peak_ts": 1795690830000,
+    "peak_span_ft": 190,
+    "peak_vehicles": [
+     "5141",
+     "3510"
+    ],
+    "lat": 33.75730895996094,
+    "lon": -84.50553131103516,
+    "together_minutes": 44,
+    "pair_minutes": 44,
+    "pair": {
+     "ids": [
+      "3510",
+      "5141"
+     ],
+     "start": 1795690830000,
+     "end": 1795693980000,
+     "ms": 2610000
+    }
+   },
+   {
+    "route": "2",
+    "direction": "0",
+    "date": "2026-11-28",
+    "start_ts": 1795876200000,
+    "minutes": 45,
+    "peak": 2,
+    "peak_ts": 1795876200000,
+    "peak_span_ft": 157,
+    "peak_vehicles": [
+     "3661",
+     "3644"
+    ],
+    "lat": 33.789390563964844,
+    "lon": -84.49716186523438,
+    "together_minutes": 43,
+    "pair_minutes": 43,
+    "pair": {
+     "ids": [
+      "3644",
+      "3661"
+     ],
+     "start": 1795876200000,
+     "end": 1795878900000,
+     "ms": 2580000
+    }
+   },
+   {
+    "route": "5",
+    "direction": "0",
+    "date": "2026-11-09",
+    "start_ts": 1794246630000,
+    "minutes": 47,
+    "peak": 2,
+    "peak_ts": 1794246630000,
+    "peak_span_ft": 367,
+    "peak_vehicles": [
+     "2366",
+     "2361"
+    ],
+    "lat": 33.91891860961914,
+    "lon": -84.34822845458984,
+    "together_minutes": 42,
+    "pair_minutes": 42,
+    "pair": {
+     "ids": [
+      "2361",
+      "2366"
+     ],
+     "start": 1794246630000,
+     "end": 1794249420000,
+     "ms": 2520000
+    }
+   },
+   {
+    "route": "5",
+    "direction": "1",
+    "date": "2026-10-07",
+    "start_ts": 1791410610000,
+    "minutes": 53,
+    "peak": 2,
+    "peak_ts": 1791410610000,
+    "peak_span_ft": 658,
+    "peak_vehicles": [
+     "2369",
+     "2378"
+    ],
+    "lat": 33.83287048339844,
+    "lon": -84.36792755126953,
+    "together_minutes": 42,
+    "pair_minutes": 42,
+    "pair": {
+     "ids": [
+      "2369",
+      "2378"
+     ],
+     "start": 1791410610000,
+     "end": 1791413760000,
+     "ms": 2490000
+    }
+   },
+   {
+    "route": "51",
+    "direction": "1",
+    "date": "2026-10-08",
+    "start_ts": 1791497250000,
+    "minutes": 44,
+    "peak": 2,
+    "peak_ts": 1791497250000,
+    "peak_span_ft": 121,
+    "peak_vehicles": [
+     "4645",
+     "4665"
+    ],
+    "lat": 33.758419036865234,
+    "lon": -84.34940338134766,
+    "together_minutes": 40,
+    "pair_minutes": 40,
+    "pair": {
+     "ids": [
+      "4645",
+      "4665"
+     ],
+     "start": 1791497250000,
+     "end": 1791499890000,
+     "ms": 2400000
+    }
+   }
+  ],
+  "post_match": {
+   "posts": 1815,
+   "found": 1809,
+   "lasted_minimum": 654
+  }
+ },
+ "train": {
+  "total": 56,
+  "window": {
+   "from": "2026-09-28",
+   "to": "2026-12-17",
+   "days": 81
+  },
+  "sensitivity": {
+   "together_5_min": 56,
+   "together_10_min": 12,
+   "together_15_min": 1,
+   "reform_5_min": 51,
+   "reform_15_min": 57,
+   "no_minimum": 682
+  },
+  "by_month": {
+   "2026-09": 4,
+   "2026-10": 15,
+   "2026-11": 19,
+   "2026-12": 18
+  },
+  "by_size": {
+   "2": 50,
+   "3": 6
+  },
+  "by_hour": [
+   2,
+   1,
+   0,
+   0,
+   1,
+   1,
+   3,
+   2,
+   1,
+   4,
+   1,
+   3,
+   1,
+   2,
+   1,
+   4,
+   8,
+   6,
+   4,
+   3,
+   4,
+   1,
+   0,
+   3
+  ],
+  "vehicle_hours_by_hour": [
+   1079,
+   550,
+   61,
+   6,
+   248,
+   1000,
+   1855,
+   2103,
+   2112,
+   2041,
+   2000,
+   1994,
+   2003,
+   1982,
+   2007,
+   2104,
+   2185,
+   2203,
+   2195,
+   1887,
+   1582,
+   1174,
+   1109,
+   1118
+  ],
+  "routes": [
+   {
+    "route": "blue",
+    "bunches": 24,
+    "vehicle_hours": 9063,
+    "per_100_vehicle_hours": 0.3
+   },
+   {
+    "route": "red",
+    "bunches": 21,
+    "vehicle_hours": 11640,
+    "per_100_vehicle_hours": 0.2
+   },
+   {
+    "route": "gold",
+    "bunches": 10,
+    "vehicle_hours": 11902,
+    "per_100_vehicle_hours": 0.1
+   },
+   {
+    "route": "green",
+    "bunches": 1,
+    "vehicle_hours": 3991,
+    "per_100_vehicle_hours": 0
+   }
+  ],
+  "biggest": [
+   {
+    "route": "blue",
+    "direction": "W",
+    "date": "2026-11-15",
+    "start_ts": 1794776460000,
+    "minutes": 19,
+    "peak": 3,
+    "peak_ts": 1794777210000,
+    "peak_span_ft": 2354,
+    "peak_vehicles": [
+     "117",
+     "116",
+     "104"
+    ],
+    "lat": 33.756686,
+    "lon": -84.404207,
+    "together_minutes": 9,
+    "pair_minutes": 6,
+    "pair": {
+     "ids": [
+      "104",
+      "117"
+     ],
+     "start": 1794776910000,
+     "end": 1794777570000,
+     "ms": 360000
+    }
+   },
+   {
+    "route": "gold",
+    "direction": "S",
+    "date": "2026-11-30",
+    "start_ts": 1796038260000,
+    "minutes": 19,
+    "peak": 3,
+    "peak_ts": 1796038260000,
+    "peak_span_ft": 3235,
+    "peak_vehicles": [
+     "307",
+     "315",
+     "311"
+    ],
+    "lat": 33.785395,
+    "lon": -84.386865,
+    "together_minutes": 10,
+    "pair_minutes": 10,
+    "pair": {
+     "ids": [
+      "307",
+      "315"
+     ],
+     "start": 1796038260000,
+     "end": 1796039370000,
+     "ms": 600000
+    }
+   },
+   {
+    "route": "blue",
+    "direction": "W",
+    "date": "2026-12-06",
+    "start_ts": 1796576820000,
+    "minutes": 8,
+    "peak": 3,
+    "peak_ts": 1796577030000,
+    "peak_span_ft": 3700,
+    "peak_vehicles": [
+     "511",
+     "102",
+     "101"
+    ],
+    "lat": 33.756556,
+    "lon": -84.396474,
+    "together_minutes": 8,
+    "pair_minutes": 8,
+    "pair": {
+     "ids": [
+      "101",
+      "102"
+     ],
+     "start": 1796576820000,
+     "end": 1796577270000,
+     "ms": 450000
+    }
+   },
+   {
+    "route": "blue",
+    "direction": "E",
+    "date": "2026-10-18",
+    "start_ts": 1792355700000,
+    "minutes": 37,
+    "peak": 3,
+    "peak_ts": 1792356870000,
+    "peak_span_ft": 4233,
+    "peak_vehicles": [
+     "117",
+     "103",
+     "115"
+    ],
+    "lat": 33.756519,
+    "lon": -84.404019,
+    "together_minutes": 13,
+    "pair_minutes": 7,
+    "pair": {
+     "ids": [
+      "105",
+      "115"
+     ],
+     "start": 1792357500000,
+     "end": 1792357890000,
+     "ms": 390000
+    }
+   },
+   {
+    "route": "blue",
+    "direction": "E",
+    "date": "2026-11-11",
+    "start_ts": 1794374280000,
+    "minutes": 24,
+    "peak": 3,
+    "peak_ts": 1794375240000,
+    "peak_span_ft": 4550,
+    "peak_vehicles": [
+     "116",
+     "103",
+     "115"
+    ],
+    "lat": 33.756492,
+    "lon": -84.405068,
+    "together_minutes": 12,
+    "pair_minutes": 5,
+    "pair": {
+     "ids": [
+      "103",
+      "116"
+     ],
+     "start": 1794375000000,
+     "end": 1794375270000,
+     "ms": 270000
+    }
+   },
+   {
+    "route": "blue",
+    "direction": "E",
+    "date": "2026-11-27",
+    "start_ts": 1795839000000,
+    "minutes": 6,
+    "peak": 3,
+    "peak_ts": 1795839150000,
+    "peak_span_ft": 4550,
+    "peak_vehicles": [
+     "114",
+     "103",
+     "112"
+    ],
+    "lat": 33.756492,
+    "lon": -84.405068,
+    "together_minutes": 6,
+    "pair_minutes": 4,
+    "pair": {
+     "ids": [
+      "103",
+      "112"
+     ],
+     "start": 1795839150000,
+     "end": 1795839360000,
+     "ms": 210000
+    }
+   },
+   {
+    "route": "red",
+    "direction": "S",
+    "date": "2026-09-29",
+    "start_ts": 1790671380000,
+    "minutes": 8,
+    "peak": 2,
+    "peak_ts": 1790671380000,
+    "peak_span_ft": 628,
+    "peak_vehicles": [
+     "411",
+     "401"
+    ],
+    "lat": 33.933477,
+    "lon": -84.354092,
+    "together_minutes": 6,
+    "pair_minutes": 6,
+    "pair": {
+     "ids": [
+      "401",
+      "411"
+     ],
+     "start": 1790671380000,
+     "end": 1790671860000,
+     "ms": 330000
+    }
+   },
+   {
+    "route": "red",
+    "direction": "N",
+    "date": "2026-12-14",
+    "start_ts": 1797267330000,
+    "minutes": 19,
+    "peak": 2,
+    "peak_ts": 1797267330000,
+    "peak_span_ft": 690,
+    "peak_vehicles": [
+     "405",
+     "406"
+    ],
+    "lat": 33.747145,
+    "lon": -84.396923,
+    "together_minutes": 6,
+    "pair_minutes": 3,
+    "pair": {
+     "ids": [
+      "405",
+      "410"
+     ],
+     "start": 1797267960000,
+     "end": 1797268110000,
+     "ms": 150000
+    }
+   },
+   {
+    "route": "red",
+    "direction": "S",
+    "date": "2026-12-09",
+    "start_ts": 1796840850000,
+    "minutes": 15,
+    "peak": 2,
+    "peak_ts": 1796840850000,
+    "peak_span_ft": 824,
+    "peak_vehicles": [
+     "407",
+     "408"
+    ],
+    "lat": 33.852171,
+    "lon": -84.369852,
+    "together_minutes": 7,
+    "pair_minutes": 7,
+    "pair": {
+     "ids": [
+      "407",
+      "408"
+     ],
+     "start": 1796840850000,
+     "end": 1796841750000,
+     "ms": 390000
+    }
+   },
+   {
+    "route": "red",
+    "direction": "N",
+    "date": "2026-11-03",
+    "start_ts": 1793739990000,
+    "minutes": 32,
+    "peak": 2,
+    "peak_ts": 1793739990000,
+    "peak_span_ft": 831,
+    "peak_vehicles": [
+     "411",
+     "409"
+    ],
+    "lat": 33.649197,
+    "lon": -84.448381,
+    "together_minutes": 6,
+    "pair_minutes": 2,
+    "pair": {
+     "ids": [
+      "405",
+      "411"
+     ],
+     "start": 1793741820000,
+     "end": 1793741910000,
+     "ms": 90000
+    }
+   },
+   {
+    "route": "gold",
+    "direction": "N",
+    "date": "2026-12-17",
+    "start_ts": 1797550920000,
+    "minutes": 39,
+    "peak": 2,
+    "peak_ts": 1797550920000,
+    "peak_span_ft": 838,
+    "peak_vehicles": [
+     "311",
+     "306"
+    ],
+    "lat": 33.651434,
+    "lon": -84.448665,
+    "together_minutes": 9,
+    "pair_minutes": 9,
+    "pair": {
+     "ids": [
+      "306",
+      "311"
+     ],
+     "start": 1797550920000,
+     "end": 1797553230000,
+     "ms": 540000
+    }
+   },
+   {
+    "route": "green",
+    "direction": "E",
+    "date": "2026-12-08",
+    "start_ts": 1796739840000,
+    "minutes": 10,
+    "peak": 2,
+    "peak_ts": 1796739840000,
+    "peak_span_ft": 857,
+    "peak_vehicles": [
+     "202",
+     "201"
+    ],
+    "lat": 33.756193,
+    "lon": -84.416819,
+    "together_minutes": 8,
+    "pair_minutes": 8,
+    "pair": {
+     "ids": [
+      "201",
+      "202"
+     ],
+     "start": 1796739840000,
+     "end": 1796740440000,
+     "ms": 450000
+    }
+   }
+  ],
+  "min_together_minutes": 5,
+  "longest": [
+   {
+    "route": "gold",
+    "direction": "S",
+    "date": "2026-11-30",
+    "start_ts": 1796077170000,
+    "minutes": 25,
+    "peak": 2,
+    "peak_ts": 1796077170000,
+    "peak_span_ft": 2523,
+    "peak_vehicles": [
+     "308",
+     "309"
+    ],
+    "lat": 33.789177,
+    "lon": -84.387349,
+    "together_minutes": 15,
+    "pair_minutes": 15,
+    "pair": {
+     "ids": [
+      "308",
+      "309"
+     ],
+     "start": 1796077170000,
+     "end": 1796078640000,
+     "ms": 900000
+    }
+   },
+   {
+    "route": "red",
+    "direction": "S",
+    "date": "2026-11-09",
+    "start_ts": 1794249990000,
+    "minutes": 21,
+    "peak": 2,
+    "peak_ts": 1794249990000,
+    "peak_span_ft": 1196,
+    "peak_vehicles": [
+     "409",
+     "407"
+    ],
+    "lat": 33.789177,
+    "lon": -84.387349,
+    "together_minutes": 13,
+    "pair_minutes": 13,
+    "pair": {
+     "ids": [
+      "407",
+      "409"
+     ],
+     "start": 1794249990000,
+     "end": 1794251250000,
+     "ms": 780000
+    }
+   },
+   {
+    "route": "blue",
+    "direction": "E",
+    "date": "2026-11-25",
+    "start_ts": 1795656810000,
+    "minutes": 22,
+    "peak": 2,
+    "peak_ts": 1795656810000,
+    "peak_span_ft": 2624,
+    "peak_vehicles": [
+     "103",
+     "106"
+    ],
+    "lat": 33.756329,
+    "lon": -84.412552,
+    "together_minutes": 11,
+    "pair_minutes": 11,
+    "pair": {
+     "ids": [
+      "103",
+      "106"
+     ],
+     "start": 1795656810000,
+     "end": 1795658100000,
+     "ms": 660000
+    }
+   },
+   {
+    "route": "red",
+    "direction": "S",
+    "date": "2026-10-02",
+    "start_ts": 1790941950000,
+    "minutes": 24,
+    "peak": 2,
+    "peak_ts": 1790941950000,
+    "peak_span_ft": 1435,
+    "peak_vehicles": [
+     "403",
+     "410"
+    ],
+    "lat": 33.788538,
+    "lon": -84.387204,
+    "together_minutes": 11,
+    "pair_minutes": 10,
+    "pair": {
+     "ids": [
+      "403",
+      "410"
+     ],
+     "start": 1790941950000,
+     "end": 1790942550000,
+     "ms": 600000
+    }
+   },
+   {
+    "route": "blue",
+    "direction": "E",
+    "date": "2026-10-21",
+    "start_ts": 1792589100000,
+    "minutes": 21,
+    "peak": 2,
+    "peak_ts": 1792589100000,
+    "peak_span_ft": 2407,
+    "peak_vehicles": [
+     "107",
+     "103"
+    ],
+    "lat": 33.756492,
+    "lon": -84.405068,
+    "together_minutes": 10,
+    "pair_minutes": 10,
+    "pair": {
+     "ids": [
+      "103",
+      "107"
+     ],
+     "start": 1792589100000,
+     "end": 1792590360000,
+     "ms": 600000
+    }
+   },
+   {
+    "route": "gold",
+    "direction": "S",
+    "date": "2026-11-30",
+    "start_ts": 1796038260000,
+    "minutes": 19,
+    "peak": 3,
+    "peak_ts": 1796038260000,
+    "peak_span_ft": 3235,
+    "peak_vehicles": [
+     "307",
+     "315",
+     "311"
+    ],
+    "lat": 33.785395,
+    "lon": -84.386865,
+    "together_minutes": 10,
+    "pair_minutes": 10,
+    "pair": {
+     "ids": [
+      "307",
+      "315"
+     ],
+     "start": 1796038260000,
+     "end": 1796039370000,
+     "ms": 600000
+    }
+   },
+   {
+    "route": "red",
+    "direction": "S",
+    "date": "2026-12-15",
+    "start_ts": 1797376080000,
+    "minutes": 44,
+    "peak": 2,
+    "peak_ts": 1797376080000,
+    "peak_span_ft": 1512,
+    "peak_vehicles": [
+     "408",
+     "404"
+    ],
+    "lat": 33.921426,
+    "lon": -84.344416,
+    "together_minutes": 10,
+    "pair_minutes": 10,
+    "pair": {
+     "ids": [
+      "404",
+      "408"
+     ],
+     "start": 1797376080000,
+     "end": 1797378720000,
+     "ms": 600000
+    }
+   },
+   {
+    "route": "red",
+    "direction": "S",
+    "date": "2026-12-16",
+    "start_ts": 1797451200000,
+    "minutes": 25,
+    "peak": 2,
+    "peak_ts": 1797451200000,
+    "peak_span_ft": 1446,
+    "peak_vehicles": [
+     "404",
+     "410"
+    ],
+    "lat": 33.771776,
+    "lon": -84.387145,
+    "together_minutes": 10,
+    "pair_minutes": 10,
+    "pair": {
+     "ids": [
+      "404",
+      "410"
+     ],
+     "start": 1797451200000,
+     "end": 1797452700000,
+     "ms": 600000
+    }
+   },
+   {
+    "route": "red",
+    "direction": "S",
+    "date": "2026-10-21",
+    "start_ts": 1792621620000,
+    "minutes": 15,
+    "peak": 2,
+    "peak_ts": 1792621620000,
+    "peak_span_ft": 2098,
+    "peak_vehicles": [
+     "408",
+     "404"
+    ],
+    "lat": 33.76611,
+    "lon": -84.387571,
+    "together_minutes": 10,
+    "pair_minutes": 10,
+    "pair": {
+     "ids": [
+      "404",
+      "408"
+     ],
+     "start": 1792621620000,
+     "end": 1792622490000,
+     "ms": 570000
+    }
+   },
+   {
+    "route": "red",
+    "direction": "S",
+    "date": "2026-10-04",
+    "start_ts": 1791111390000,
+    "minutes": 18,
+    "peak": 2,
+    "peak_ts": 1791111390000,
+    "peak_span_ft": 878,
+    "peak_vehicles": [
+     "412",
+     "416"
+    ],
+    "lat": 33.80003,
+    "lon": -84.387782,
+    "together_minutes": 9,
+    "pair_minutes": 9,
+    "pair": {
+     "ids": [
+      "412",
+      "416"
+     ],
+     "start": 1791111390000,
+     "end": 1791111930000,
+     "ms": 540000
+    }
+   },
+   {
+    "route": "gold",
+    "direction": "N",
+    "date": "2026-12-17",
+    "start_ts": 1797550920000,
+    "minutes": 39,
+    "peak": 2,
+    "peak_ts": 1797550920000,
+    "peak_span_ft": 838,
+    "peak_vehicles": [
+     "311",
+     "306"
+    ],
+    "lat": 33.651434,
+    "lon": -84.448665,
+    "together_minutes": 9,
+    "pair_minutes": 9,
+    "pair": {
+     "ids": [
+      "306",
+      "311"
+     ],
+     "start": 1797550920000,
+     "end": 1797553230000,
+     "ms": 540000
+    }
+   },
+   {
+    "route": "red",
+    "direction": "N",
+    "date": "2026-11-30",
+    "start_ts": 1796052390000,
+    "minutes": 32,
+    "peak": 2,
+    "peak_ts": 1796052390000,
+    "peak_span_ft": 2109,
+    "peak_vehicles": [
+     "404",
+     "408"
+    ],
+    "lat": 33.672479,
+    "lon": -84.442193,
+    "together_minutes": 9,
+    "pair_minutes": 9,
+    "pair": {
+     "ids": [
+      "404",
+      "408"
+     ],
+     "start": 1796052390000,
+     "end": 1796054280000,
+     "ms": 510000
+    }
+   }
+  ],
+  "post_match": {
+   "posts": 259,
+   "found": 195,
+   "lasted_minimum": 41
+  }
+ }
+}

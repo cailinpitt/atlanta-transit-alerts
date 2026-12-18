@@ -8,6 +8,7 @@ Live site: https://atlantatransitalerts.app
 
 - Active MARTA alerts and bot-observed disruptions.
 - Line, route, station, day, week, stats, compare, and system-health pages.
+- A 2026 year in review at `/2026-wrapped` (sections `#train` and `#bus`), rendered from `public/data/wrapped-2026.json` (`npm run wrapped:generate`); `npm run wrapped:cards` renders each mode's social images and thread manifest into `tmp/wrapped-cards/<mode>/`, posted with `npm run wrapped:thread -- --mode <mode>` in atlanta-transit-insights. Thread wording lives in `scripts/wrapped/thread-text.json`, so a wording edit only needs `wrapped:cards` again. Bus bunch counts come from `scripts/wrapped/bunching-posts.js` and `bunching-positions.js` in atlanta-transit-insights.
 - Public JSON, CSV, Atom, and JSON Feed outputs.
 - Per-line and per-route feeds at `/feed/line/<line>.xml` and `/feed/route/<route>.xml`.
 
